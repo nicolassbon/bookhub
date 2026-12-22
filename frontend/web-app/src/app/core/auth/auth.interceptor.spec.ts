@@ -3,7 +3,7 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { authInterceptor } from './auth.interceptor';
 import { SessionStore } from './session.store';
-import { UserResponse } from '../api/contracts/auth';
+import { SessionUser } from '../api/contracts/auth';
 import { Router } from '@angular/router';
 
 describe('authInterceptor', () => {
@@ -12,12 +12,11 @@ describe('authInterceptor', () => {
   let sessionStore: SessionStore;
   let router: Router;
 
-  const mockUser: UserResponse = {
-    id: 'u1',
-    email: 'test@bookhub.local',
+  const mockUser: SessionUser = {
+    userId: 'u1',
+    username: 'tester',
     displayName: 'Tester',
-    role: 'ROLE_USER',
-    createdAt: '2026-07-23T20:00:00Z'
+    role: 'USER'
   };
 
   beforeEach(() => {

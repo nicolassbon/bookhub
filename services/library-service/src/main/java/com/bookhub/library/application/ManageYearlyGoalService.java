@@ -14,11 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class ManageYearlyGoalService {
 
   private final YearlyGoalRepository yearlyGoalRepository;
+  private final YearlyGoalProgressService yearlyGoalProgressService;
 
   @Transactional
   public YearlyGoal execute(final UUID userId, final int year, final int targetBooks) {
     return yearlyGoalRepository
-        .findByUserIdAndYear(userId, year)
+        .findByUserIdAndYearForUpdate(userId, year)
         .map(
             existing -> {
               log.info(
@@ -27,6 +28,8 @@ public class ManageYearlyGoalService {
                   year,
                   targetBooks);
               existing.updateTarget(targetBooks);
+              existing.recordCompletedBooks(
+                  yearlyGoalProgressService.countFinishedBooks(userId, year));
               return yearlyGoalRepository.save(existing);
             })
         .orElseGet(
@@ -37,6 +40,8 @@ public class ManageYearlyGoalService {
                   year,
                   targetBooks);
               final YearlyGoal newGoal = YearlyGoal.create(userId, year, targetBooks);
+              newGoal.recordCompletedBooks(
+                  yearlyGoalProgressService.countFinishedBooks(userId, year));
               return yearlyGoalRepository.save(newGoal);
             });
   }

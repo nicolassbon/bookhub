@@ -69,6 +69,8 @@ The repository currently includes:
 
 Use the Docker Compose files under `infrastructure/docker/` to run the current local stack. See `infrastructure/docker/README.md` for prerequisites, environment variables, and host endpoints.
 
+To explore the project with pre-loaded data, follow the "Demo data" section of that guide and open `http://localhost:8080/swagger-ui.html`.
+
 ## Branching note
 
 - `legacy/spring-mvc` remains the legacy reference branch.

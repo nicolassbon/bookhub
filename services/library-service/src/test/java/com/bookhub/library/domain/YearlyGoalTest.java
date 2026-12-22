@@ -77,7 +77,7 @@ class YearlyGoalTest {
     @Test
     void shouldReturnToInProgressWhenTargetIncreasesAfterAchieved() {
       final YearlyGoal goal = YearlyGoal.create(USER_ID, 2026, 1);
-      goal.incrementProgress();
+      goal.recordCompletedBooks(1);
 
       goal.updateTarget(2);
 
@@ -88,8 +88,7 @@ class YearlyGoalTest {
     @Test
     void shouldStayAchievedWhenTargetLoweredToCompletedThreshold() {
       final YearlyGoal goal = YearlyGoal.create(USER_ID, 2026, 3);
-      goal.incrementProgress();
-      goal.incrementProgress();
+      goal.recordCompletedBooks(2);
 
       goal.updateTarget(2);
 
@@ -99,38 +98,46 @@ class YearlyGoalTest {
   }
 
   @Nested
-  class IncrementProgress {
+  class RecordCompletedBooks {
 
     @Test
-    void shouldIncrementCompletedBooks() {
+    void shouldStayInProgressBelowTarget() {
       final YearlyGoal goal = YearlyGoal.create(USER_ID, 2026, 5);
 
-      goal.incrementProgress();
+      goal.recordCompletedBooks(1);
 
       assertThat(goal.getCompletedBooks()).isEqualTo(1);
       assertThat(goal.getStatus()).isEqualTo(GoalStatus.IN_PROGRESS);
     }
 
     @Test
-    void shouldTransitionToAchievedWhenTargetReached() {
+    void shouldBeAchievedAtAndBeyondTarget() {
       final YearlyGoal goal = YearlyGoal.create(USER_ID, 2026, 2);
 
-      goal.incrementProgress();
-      goal.incrementProgress();
+      goal.recordCompletedBooks(2);
+      assertThat(goal.getStatus()).isEqualTo(GoalStatus.ACHIEVED);
 
-      assertThat(goal.getCompletedBooks()).isEqualTo(2);
+      goal.recordCompletedBooks(3);
+      assertThat(goal.getCompletedBooks()).isEqualTo(3);
       assertThat(goal.getStatus()).isEqualTo(GoalStatus.ACHIEVED);
     }
 
     @Test
-    void shouldNotIncrementBeyondTarget() {
+    void shouldReturnToInProgressWhenCountDropsBelowTarget() {
       final YearlyGoal goal = YearlyGoal.create(USER_ID, 2026, 1);
-      goal.incrementProgress();
+      goal.recordCompletedBooks(1);
 
-      goal.incrementProgress();
+      goal.recordCompletedBooks(0);
 
-      assertThat(goal.getCompletedBooks()).isEqualTo(1);
-      assertThat(goal.getStatus()).isEqualTo(GoalStatus.ACHIEVED);
+      assertThat(goal.getStatus()).isEqualTo(GoalStatus.IN_PROGRESS);
+    }
+
+    @Test
+    void shouldRejectNegativeCount() {
+      final YearlyGoal goal = YearlyGoal.create(USER_ID, 2026, 1);
+
+      assertThatThrownBy(() -> goal.recordCompletedBooks(-1))
+          .isInstanceOf(IllegalArgumentException.class);
     }
   }
 
@@ -147,7 +154,7 @@ class YearlyGoalTest {
     @Test
     void shouldReturnTrueWhenAchieved() {
       final YearlyGoal goal = YearlyGoal.create(USER_ID, 2026, 1);
-      goal.incrementProgress();
+      goal.recordCompletedBooks(1);
 
       assertThat(goal.isAchieved()).isTrue();
     }

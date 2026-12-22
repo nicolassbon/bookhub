@@ -1,10 +1,12 @@
 package com.bookhub.library.application;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.bookhub.library.domain.UserBookRepository;
 import com.bookhub.library.domain.YearlyGoal;
 import com.bookhub.library.domain.YearlyGoalRepository;
 import java.time.Instant;
@@ -19,35 +21,37 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class YearlyGoalProgressServiceTest {
 
+  private static final UUID USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+
   @Mock private YearlyGoalRepository yearlyGoalRepository;
+  @Mock private UserBookRepository userBookRepository;
 
   @InjectMocks private YearlyGoalProgressService service;
 
   @Test
-  void shouldNotCountSameCatalogBookTwiceInSameCalendarYear() {
-    final UUID userId = UUID.fromString("00000000-0000-0000-0000-000000000001");
-    final UUID bookId = UUID.fromString("00000000-0000-0000-0000-000000000002");
-    final Instant previousFinishedAt = Instant.parse("2026-02-10T10:00:00Z");
-    final Instant completedAt = Instant.parse("2026-09-10T10:00:00Z");
-    final YearlyGoal goal = YearlyGoal.create(userId, 2026, 12);
-    when(yearlyGoalRepository.findByUserIdAndYear(userId, 2026)).thenReturn(Optional.of(goal));
+  void shouldRecountTheUtcYearInWhichTheBookWasFinished() {
+    final YearlyGoal goal = YearlyGoal.create(USER_ID, 2026, 12);
+    when(yearlyGoalRepository.findByUserIdAndYearForUpdate(USER_ID, 2026))
+        .thenReturn(Optional.of(goal));
+    when(userBookRepository.countByUserIdAndFinishedBetween(
+            USER_ID, Instant.parse("2026-01-01T00:00:00Z"), Instant.parse("2027-01-01T00:00:00Z")))
+        .thenReturn(3L);
 
-    service.onBookCompleted(userId, bookId, previousFinishedAt, completedAt);
+    final Optional<YearlyGoal> result =
+        service.recalculate(USER_ID, Instant.parse("2026-12-31T23:59:59.999Z"));
 
-    verify(yearlyGoalRepository, never()).save(any());
+    assertThat(result).containsSame(goal);
+    assertThat(goal.getCompletedBooks()).isEqualTo(3);
+    verify(yearlyGoalRepository).save(goal);
   }
 
   @Test
-  void shouldCountSameCatalogBookAgainInDifferentCalendarYear() {
-    final UUID userId = UUID.fromString("00000000-0000-0000-0000-000000000001");
-    final UUID bookId = UUID.fromString("00000000-0000-0000-0000-000000000002");
-    final Instant previousFinishedAt = Instant.parse("2025-12-30T10:00:00Z");
-    final Instant completedAt = Instant.parse("2026-01-02T10:00:00Z");
-    final YearlyGoal goal = YearlyGoal.create(userId, 2026, 12);
-    when(yearlyGoalRepository.findByUserIdAndYear(userId, 2026)).thenReturn(Optional.of(goal));
+  void shouldDoNothingWithoutAGoalForThatYear() {
+    when(yearlyGoalRepository.findByUserIdAndYearForUpdate(USER_ID, 2025))
+        .thenReturn(Optional.empty());
 
-    service.onBookCompleted(userId, bookId, previousFinishedAt, completedAt);
+    assertThat(service.recalculate(USER_ID, Instant.parse("2025-06-01T00:00:00Z"))).isEmpty();
 
-    verify(yearlyGoalRepository).save(goal);
+    verify(yearlyGoalRepository, never()).save(any());
   }
 }

@@ -1,6 +1,7 @@
 package com.bookhub.library.web.library;
 
 import com.bookhub.library.application.AddBookToLibraryService;
+import com.bookhub.library.application.DeleteLibraryEntryService;
 import com.bookhub.library.application.GetUserLibraryService;
 import com.bookhub.library.application.UpdateReadingProgressService;
 import com.bookhub.library.application.UpdateReadingStateService;
@@ -14,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,6 +34,7 @@ public class LibraryController {
   private final GetUserLibraryService getUserLibraryService;
   private final UpdateReadingStateService updateReadingStateService;
   private final UpdateReadingProgressService updateReadingProgressService;
+  private final DeleteLibraryEntryService deleteLibraryEntryService;
 
   @PostMapping("/books")
   public ResponseEntity<LibraryEntryResponse> addBookToLibrary(
@@ -56,10 +59,13 @@ public class LibraryController {
   @GetMapping("/me/books")
   public ResponseEntity<List<LibraryEntryResponse>> getLibraryBooks(
       @AuthenticationPrincipal final Jwt jwt,
-      @RequestParam(required = false) final ReadingState state) {
+      @RequestParam(required = false) final ReadingState state,
+      @RequestParam(required = false) final Integer finishedYear) {
     final UUID userId = UUID.fromString(jwt.getSubject());
     final List<UserBook> entries;
-    if (state != null) {
+    if (finishedYear != null) {
+      entries = getUserLibraryService.getLibraryEntriesByFinishedYear(userId, finishedYear, state);
+    } else if (state != null) {
       entries = getUserLibraryService.getLibraryEntriesByState(userId, state);
     } else {
       entries = getUserLibraryService.getLibraryEntries(userId);
@@ -94,5 +100,13 @@ public class LibraryController {
     final UserBook updated =
         updateReadingProgressService.execute(userId, entryId, request.pagesRead());
     return ResponseEntity.ok(UpdateProgressResponse.from(updated));
+  }
+
+  @DeleteMapping("/books/{entryId}")
+  public ResponseEntity<Void> deleteLibraryEntry(
+      @AuthenticationPrincipal final Jwt jwt, @PathVariable final UUID entryId) {
+    final UUID userId = UUID.fromString(jwt.getSubject());
+    deleteLibraryEntryService.execute(userId, entryId);
+    return ResponseEntity.noContent().build();
   }
 }

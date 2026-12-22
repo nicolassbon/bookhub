@@ -2,6 +2,7 @@ package com.bookhub.catalog.web;
 
 import com.bookhub.catalog.application.GetBookDetailService;
 import com.bookhub.catalog.application.SearchBooksService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Validated
 @RestController
+@SecurityRequirements
 @RequestMapping("/api/v1/books")
 public class BookController {
 

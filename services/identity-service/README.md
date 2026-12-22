@@ -42,7 +42,21 @@ Identity and authentication service for BookHub.
 - Requires JWT settings via `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_RSA_PRIVATE_KEY`, and `JWT_RSA_PUBLIC_KEY`.
 - Requires service credentials via `SERVICE_CLIENT_ID` and `SERVICE_CLIENT_SECRET` for service-token issuance.
 - Requires password-reset hashing secret via `PASSWORD_RESET_HASH_SECRET`.
+- SMTP timeouts are bounded through `SPRING_MAIL_SMTP_CONNECTION_TIMEOUT_MS`, `SPRING_MAIL_SMTP_TIMEOUT_MS`, and `SPRING_MAIL_SMTP_WRITE_TIMEOUT_MS`.
 - Uses refresh-token hashing and configurable cookie settings under `auth.refresh-token.*`.
+
+## API documentation
+
+The OpenAPI 3 document is served at `/v3/api-docs` and aggregated by the gateway at `/swagger-ui.html`.
+
+## Demo profile
+
+Run with `SPRING_PROFILES_ACTIVE=local,demo`:
+
+- Logs password reset links instead of mailing them and drops `mail` from readiness. Reset links are credentials: never enable this profile with real accounts.
+- Seeds the demo account `demo@bookhub.local` / `DemoPassword123!`.
+
+The seed is an idempotent Flyway callback in `src/main/resources/db/demo/`. It runs after every migrate and is not recorded in the schema history.
 
 ## Persistence
 

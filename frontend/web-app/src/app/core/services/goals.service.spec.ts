@@ -32,14 +32,15 @@ describe('GoalsService', () => {
     const req = httpMock.expectOne('/api/v1/goals/yearly');
     expect(req.request.method).toBe('GET');
 
-    req.flush({
-      id: 'g1',
-      userId: 'u1',
-      year: 2026,
-      targetBooks: 12,
-      booksReadCount: 3,
-      percentageAchieved: 25,
-      isAchieved: false
-    });
+    req.flush({ goalId: 'g1', year: 2026, targetBooks: 12, completedBooks: 6, status: 'IN_PROGRESS', progressPercentage: 50 });
+  });
+
+  it('should send the year together with the target', () => {
+    service.setYearlyGoal(2026, 20).subscribe();
+
+    const req = httpMock.expectOne('/api/v1/goals/yearly');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ year: 2026, targetBooks: 20 });
+    req.flush({ goalId: 'g1', year: 2026, targetBooks: 12, completedBooks: 6, status: 'IN_PROGRESS', progressPercentage: 50 });
   });
 });

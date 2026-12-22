@@ -41,7 +41,7 @@ class GoalControllerTest {
 
   private YearlyGoal buildGoal(final int target, final int completed, final GoalStatus status) {
     final YearlyGoal goal = YearlyGoal.create(USER_ID, 2026, target);
-    for (int i = 0; i < completed; i++) goal.incrementProgress();
+    goal.recordCompletedBooks(completed);
     return goal;
   }
 

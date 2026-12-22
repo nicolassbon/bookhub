@@ -17,17 +17,13 @@ describe('HomeComponent', () => {
 
     const httpMock = TestBed.inject(HttpTestingController);
     const req = httpMock.expectOne(r => r.url === '/api/v1/books');
-    req.flush({
-      content: [{ id: 'b1', isbn: '123', title: 'Cien años de soledad', author: 'Gabriel García Márquez', description: '', pageCount: 400 }],
-      pageNumber: 0,
-      pageSize: 4,
-      totalElements: 1,
-      totalPages: 1
-    });
+    expect(req.request.params.get('limit')).toBe('4');
+    req.flush([{ id: 'b1', title: 'Cien años de soledad', authorName: 'Gabriel García Márquez', coverUrl: null }]);
 
     fixture.detectChanges();
 
     expect(screen.getByText(/Bienvenido a BookHub/i)).toBeTruthy();
     expect(screen.getByText('Cien años de soledad')).toBeTruthy();
+    expect(screen.getByText('por Gabriel García Márquez')).toBeTruthy();
   });
 });

@@ -57,6 +57,10 @@ logging:
   pattern:
     correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}] "
 
+springdoc:
+  # Internal endpoints are not routed by the gateway, so they stay out of the published document.
+  paths-to-exclude: /api/v1/internal/**
+
 jwt:
   issuer: ${JWT_ISSUER}
   audience: ${JWT_AUDIENCE}

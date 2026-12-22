@@ -61,20 +61,22 @@ public class YearlyGoal {
   public void updateTarget(final int newTargetBooks) {
     validateTargetBooks(newTargetBooks);
     this.targetBooks = newTargetBooks;
+    refreshStatus();
+  }
+
+  public void recordCompletedBooks(final int newCompletedBooks) {
+    if (newCompletedBooks < 0) {
+      throw new IllegalArgumentException(
+          "completedBooks cannot be negative, got: " + newCompletedBooks);
+    }
+    this.completedBooks = newCompletedBooks;
+    refreshStatus();
+  }
+
+  private void refreshStatus() {
     this.status =
         this.completedBooks >= this.targetBooks ? GoalStatus.ACHIEVED : GoalStatus.IN_PROGRESS;
     this.updatedAt = Instant.now();
-  }
-
-  public void incrementProgress() {
-    if (this.status == GoalStatus.ACHIEVED) {
-      return;
-    }
-    this.completedBooks++;
-    this.updatedAt = Instant.now();
-    if (this.completedBooks >= this.targetBooks) {
-      this.status = GoalStatus.ACHIEVED;
-    }
   }
 
   public boolean isAchieved() {

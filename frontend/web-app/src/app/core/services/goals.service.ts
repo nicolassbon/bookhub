@@ -14,8 +14,8 @@ export class GoalsService {
     return this.http.get<YearlyGoalResponse>(`${this.baseUrl}/yearly`);
   }
 
-  setYearlyGoal(targetBooks: number): Observable<YearlyGoalResponse> {
-    const body: UpdateYearlyGoalRequest = { targetBooks };
+  setYearlyGoal(year: number, targetBooks: number): Observable<YearlyGoalResponse> {
+    const body: UpdateYearlyGoalRequest = { year, targetBooks };
     return this.http.put<YearlyGoalResponse>(`${this.baseUrl}/yearly`, body);
   }
 }

@@ -19,7 +19,7 @@ describe('BookReviewsComponent', () => {
     const httpMock = TestBed.inject(HttpTestingController);
     const req = httpMock.expectOne('/api/v1/books/b1/reviews');
     req.flush([
-      { id: 'r1', userId: 'u1', userDisplayName: 'Nico', bookId: 'b1', rating: 5, content: 'Excelente libro', status: 'VISIBLE', createdAt: '2026-07-23T20:00:00Z' }
+      { id: 'r1', userId: 'u1', bookId: 'b1', rating: 5, content: 'Excelente libro', status: 'VISIBLE', createdAt: '2026-07-23T20:00:00Z' }
     ]);
 
     fixture.detectChanges();

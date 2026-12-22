@@ -14,7 +14,7 @@ export class NotificationsService {
     return this.http.get<NotificationResponse[]>(this.baseUrl);
   }
 
-  markAsRead(id: string): Observable<NotificationResponse> {
-    return this.http.patch<NotificationResponse>(`${this.baseUrl}/${id}/read`, {});
+  markAsRead(id: string): Observable<void> {
+    return this.http.patch<void>(`${this.baseUrl}/${id}/read`, {});
   }
 }

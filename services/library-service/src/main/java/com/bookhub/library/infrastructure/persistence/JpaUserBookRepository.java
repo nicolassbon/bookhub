@@ -1,6 +1,7 @@
 package com.bookhub.library.infrastructure.persistence;
 
 import com.bookhub.library.domain.ReadingState;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,6 +15,12 @@ public interface JpaUserBookRepository extends JpaRepository<UserBookEntity, UUI
   List<UserBookEntity> findByUserId(UUID userId);
 
   List<UserBookEntity> findByUserIdAndState(UUID userId, ReadingState state);
+
+  List<UserBookEntity> findByUserIdAndFinishedAtGreaterThanEqualAndFinishedAtLessThan(
+      UUID userId, Instant from, Instant toExclusive);
+
+  long countByUserIdAndFinishedAtGreaterThanEqualAndFinishedAtLessThan(
+      UUID userId, Instant from, Instant toExclusive);
 
   long countByUserId(UUID userId);
 

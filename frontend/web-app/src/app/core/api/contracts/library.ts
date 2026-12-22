@@ -1,25 +1,41 @@
-import { BookResponse } from './catalog';
-
 export type ReadingState = 'WANT_TO_READ' | 'READING' | 'READ';
 
-export interface UserBookResponse {
-  id: string;
+export interface LibraryBook {
+  title: string;
+  coverUrl: string | null;
+  pageCount: number | null;
+}
+
+export interface ReadingProgress {
+  pagesRead: number;
+  /** Null when the page count of the book is unknown. */
+  percentage: number | null;
+}
+
+export interface LibraryEntryResponse {
+  entryId: string;
   userId: string;
   bookId: string;
-  book: BookResponse;
+  book: LibraryBook;
   state: ReadingState;
-  currentPage: number;
-  totalPages: number;
-  percentageCompleted: number;
-  startedAt?: string;
-  finishedAt?: string;
+  progress: ReadingProgress;
+  startedAt: string | null;
+  finishedAt: string | null;
+  addedAt: string;
 }
 
 export interface AddBookToLibraryRequest {
   bookId: string;
-  state: ReadingState;
+  initialState: ReadingState;
 }
 
 export interface UpdateProgressRequest {
-  currentPage: number;
+  pagesRead: number;
+}
+
+export interface UpdateProgressResponse {
+  entryId: string;
+  pagesRead: number;
+  completionPercentage: number | null;
+  readingState: ReadingState;
 }

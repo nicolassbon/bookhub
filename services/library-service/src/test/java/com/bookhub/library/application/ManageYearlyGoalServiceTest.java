@@ -22,6 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class ManageYearlyGoalServiceTest {
 
   @Mock private YearlyGoalRepository yearlyGoalRepository;
+  @Mock private YearlyGoalProgressService yearlyGoalProgressService;
 
   @InjectMocks private ManageYearlyGoalService service;
 
@@ -32,10 +33,15 @@ class ManageYearlyGoalServiceTest {
 
     @Test
     void shouldCreateNewGoal() {
-      when(yearlyGoalRepository.findByUserIdAndYear(USER_ID, 2026)).thenReturn(Optional.empty());
+      when(yearlyGoalRepository.findByUserIdAndYearForUpdate(USER_ID, 2026))
+          .thenReturn(Optional.empty());
       when(yearlyGoalRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
+      when(yearlyGoalProgressService.countFinishedBooks(USER_ID, 2026)).thenReturn(3);
+
       final YearlyGoal result = service.execute(USER_ID, 2026, 24);
+
+      assertThat(result.getCompletedBooks()).isEqualTo(3);
 
       assertThat(result.getTargetBooks()).isEqualTo(24);
       assertThat(result.getYear()).isEqualTo(2026);
@@ -53,7 +59,7 @@ class ManageYearlyGoalServiceTest {
     @Test
     void shouldUpdateTargetOnExistingGoal() {
       final YearlyGoal existing = YearlyGoal.create(USER_ID, 2026, 12);
-      when(yearlyGoalRepository.findByUserIdAndYear(USER_ID, 2026))
+      when(yearlyGoalRepository.findByUserIdAndYearForUpdate(USER_ID, 2026))
           .thenReturn(Optional.of(existing));
       when(yearlyGoalRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
@@ -66,7 +72,7 @@ class ManageYearlyGoalServiceTest {
     @Test
     void shouldNotCreateDuplicate() {
       final YearlyGoal existing = YearlyGoal.create(USER_ID, 2026, 12);
-      when(yearlyGoalRepository.findByUserIdAndYear(USER_ID, 2026))
+      when(yearlyGoalRepository.findByUserIdAndYearForUpdate(USER_ID, 2026))
           .thenReturn(Optional.of(existing));
       when(yearlyGoalRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 

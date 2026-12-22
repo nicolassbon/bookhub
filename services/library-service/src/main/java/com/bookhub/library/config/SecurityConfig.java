@@ -39,7 +39,7 @@ public class SecurityConfig {
                 authorize
                     .requestMatchers("/actuator/health/**", "/actuator/info")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/actuator/prometheus")
+                    .requestMatchers(HttpMethod.GET, "/actuator/prometheus", "/v3/api-docs")
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/books/*/reviews")
                     .permitAll()

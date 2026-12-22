@@ -13,6 +13,21 @@ This document translates the bounded contexts into implementable service contrac
 - Error contracts must be predictable and consistent.
 - Admin endpoints are allowed, but must stay scoped to each service's owned domain.
 
+## Machine-readable contracts (OpenAPI)
+
+Each backend service generates an OpenAPI 3 document from its controllers at `GET /v3/api-docs`. The gateway exposes one document per service and a Swagger UI that aggregates them:
+
+| Gateway path | Content |
+| --- | --- |
+| `/swagger-ui.html` | Aggregated Swagger UI with a selector per service |
+| `/v3/api-docs/identity` | identity-service document |
+| `/v3/api-docs/catalog` | catalog-service document |
+| `/v3/api-docs/library` | library-service document |
+
+- These endpoints are public and read-only. Operations keep their own authentication rules.
+- Internal endpoints (`/api/v1/internal/**`) are not routed by the gateway and are left out of the published documents.
+- This document remains the source of truth for intent and business rules; OpenAPI describes the executable shape.
+
 ---
 
 ## 1. identity-service contract
@@ -148,6 +163,8 @@ This endpoint is anti-enumeration safe: it always returns the same response, eve
 
 - Empty body.
 - Always returned for syntactically valid requests.
+
+**Demo profile**: when identity-service runs with the `demo` profile, the reset link is written to the service log instead of being mailed, and readiness does not depend on SMTP. The HTTP contract does not change. This profile must never be used with real accounts.
 
 #### `POST /api/v1/auth/reset-password`
 
@@ -537,7 +554,7 @@ Manage the user-facing reading lifecycle: user-book records, progress, goals, re
 
 ## Public responsibilities
 
-- Add Catalog Books to a personal library as UserBooks
+- Add Catalog Books to a personal library as UserBooks, and remove them
 - Update reading state
 - Track reading progress
 - Manage yearly reading goals
@@ -586,15 +603,38 @@ Adds a Catalog Book to the authenticated user's library as a new UserBook.
 
 Returns the authenticated user's library summary.
 
-#### `GET /api/v1/library/me/books?state={state}`
+#### `GET /api/v1/library/me/books?state={state}&finishedYear={year}`
 
-Returns library entries filtered by reading state.
+Returns the authenticated user's library entries. Both filters are optional and can be combined.
+
+- `state`: `WANT_TO_READ`, `READING`, or `READ`.
+- `finishedYear`: entries whose `finishedAt` falls within that UTC calendar year. Accepted range: `1900` to `9999`.
+- An entry that is being re-read keeps its last `finishedAt`, so it still matches `finishedYear`. Add `state=READ` to leave it out.
+
+**Error — 400 Bad Request**
+
+- `INVALID_PARAMETER` when `state` or `finishedYear` cannot be parsed.
+- `INVALID_ARGUMENT` when `finishedYear` is out of range.
 
 #### `GET /api/v1/library/books/{entryId}`
 
 Returns a single UserBook owned by the authenticated user.
 
 The response MUST use the persisted book snapshot (`title`, `coverUrl`, `pageCount`) to keep reads stable even when Catalog metadata changes later.
+
+#### `DELETE /api/v1/library/books/{entryId}`
+
+Permanently removes a UserBook owned by the authenticated user.
+
+- Reviews are kept: a Review belongs to the user and the Catalog Book, not to the Library Entry.
+- Deleting a finished entry recalculates the Yearly Goal of the year in which it was finished, so progress can go down and an achieved goal can return to `IN_PROGRESS`.
+- The same Catalog Book can be added again later as a new entry.
+
+**Response — 204 No Content**
+
+**Error — 403 Forbidden (`LIBRARY_ENTRY_OWNERSHIP`)**: the entry belongs to another user.
+
+**Error — 404 Not Found (`LIBRARY_ENTRY_NOT_FOUND`)**: the entry does not exist or was already deleted.
 
 #### `PATCH /api/v1/library/books/{entryId}/state`
 
@@ -677,6 +717,10 @@ Returns the current user's yearly goal and progress.
 
 Goal progress is measured only by completed `UserBook` records within the requested calendar year. Repeated completion of the same `Catalog Book` only counts again when it happens in a different calendar year.
 
+Progress is the number of UserBooks whose latest `finishedAt` falls within that UTC calendar year. It is recalculated when a book is finished, when a finished entry is deleted, and when the goal is created or its target changes. It can exceed `targetBooks`.
+
+A UserBook keeps only its latest `finishedAt`. When a book is finished again in a later year, the earlier year keeps its stored count until that year is recalculated.
+
 ### Reviews
 
 #### `POST /api/v1/reviews`
@@ -745,6 +789,7 @@ V1 does not require library-service to act as a shared upstream service for core
 - Re-reading is a valid lifecycle scenario for a UserBook.
 - A review must belong to exactly one user and exactly one Catalog Book.
 - A user may have at most one review per Catalog Book in V1.
+- A user can only delete their own Library Entries.
 - A user can only edit their own review.
 - A user may have at most one Yearly Goal per calendar year.
 - Yearly Goal progress is measured only by completed UserBooks in that calendar year.

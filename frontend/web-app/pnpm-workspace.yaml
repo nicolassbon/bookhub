@@ -1,3 +1,10 @@
+# pnpm 11 refuses to run scripts until every dependency build is allowed or denied.
+# These packages ship prebuilt binaries, so their install scripts are not needed.
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
 minimumReleaseAgeExclude:
   - '@angular-devkit/architect@0.2200.8'
   - '@angular-devkit/core@22.0.8'

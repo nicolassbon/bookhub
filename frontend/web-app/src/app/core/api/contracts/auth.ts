@@ -1,33 +1,33 @@
+export type UserRole = 'USER' | 'ADMIN';
+
 export interface LoginRequest {
   email: string;
   password: string;
 }
 
+/** User data embedded in the login and refresh responses. */
+export interface SessionUser {
+  userId: string;
+  username: string;
+  displayName: string;
+  role: UserRole;
+}
+
 export interface LoginResponse {
   accessToken: string;
-  tokenType: string;
-  expiresInSeconds: number;
-  user: UserResponse;
+  expiresIn: number;
+  user: SessionUser;
 }
 
 export interface RegisterRequest {
+  username: string;
   email: string;
   password: string;
   displayName: string;
 }
 
-export interface UserResponse {
-  id: string;
+export interface RegisterResponse extends SessionUser {
   email: string;
-  displayName: string;
-  role: 'ROLE_USER' | 'ROLE_ADMIN';
-  createdAt: string;
-}
-
-export interface RefreshTokenResponse {
-  accessToken: string;
-  tokenType: string;
-  expiresInSeconds: number;
 }
 
 export interface ForgotPasswordRequest {

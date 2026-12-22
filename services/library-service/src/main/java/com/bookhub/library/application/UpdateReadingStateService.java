@@ -7,7 +7,6 @@ import com.bookhub.library.domain.ReadingState;
 import com.bookhub.library.domain.UserBook;
 import com.bookhub.library.domain.UserBookRepository;
 import com.bookhub.library.domain.YearlyGoal;
-import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -39,14 +38,12 @@ public class UpdateReadingStateService {
     }
 
     final ReadingState stateBefore = userBook.getState();
-    final Instant finishedAtBefore = userBook.getFinishedAt();
     userBook.updateState(newState);
     final UserBook saved = userBookRepository.save(userBook);
 
     if (stateBefore != ReadingState.READ && saved.getState() == ReadingState.READ) {
       final Optional<YearlyGoal> goal =
-          yearlyGoalProgressService.onBookCompleted(
-              userId, saved.getBookId(), finishedAtBefore, saved.getFinishedAt());
+          yearlyGoalProgressService.recalculate(userId, saved.getFinishedAt());
 
       if (goal.isPresent()) {
         final YearlyGoal g = goal.get();

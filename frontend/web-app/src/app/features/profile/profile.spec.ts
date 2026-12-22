@@ -16,15 +16,19 @@ describe('ProfileComponent', () => {
     const httpMock = TestBed.inject(HttpTestingController);
     const req = httpMock.expectOne('/api/v1/users/me');
     req.flush({
-      id: 'u1',
-      email: 'nico@example.com',
-      displayName: 'Nicolas'
+      userId: 'u1',
+      username: 'reader',
+      displayName: 'Demo Reader',
+      email: 'reader@example.com',
+      role: 'USER',
+      bio: null,
+      avatarUrl: null
     });
 
     fixture.detectChanges();
 
     expect(screen.getByText('Mi Perfil de Lector')).toBeTruthy();
-    expect(screen.getByText('Nicolas')).toBeTruthy();
-    expect(screen.getByText('nico@example.com')).toBeTruthy();
+    expect(screen.getByText('Demo Reader')).toBeTruthy();
+    expect(screen.getByText('reader@example.com')).toBeTruthy();
   });
 });

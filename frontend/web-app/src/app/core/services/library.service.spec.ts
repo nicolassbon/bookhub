@@ -34,57 +34,46 @@ describe('LibraryService', () => {
 
     req.flush([
       {
-        id: 'ub1',
+        entryId: 'e1',
         userId: 'u1',
         bookId: 'b1',
-        book: { id: 'b1', isbn: '123', title: 'Dune', author: 'Herbert', description: '', pageCount: 400 },
+        book: { title: 'Dune', coverUrl: null, pageCount: 400 },
         state: 'READING',
-        currentPage: 150,
-        totalPages: 400,
-        percentageCompleted: 37.5
+        progress: { pagesRead: 150, percentage: 37 },
+        startedAt: null,
+        finishedAt: null,
+        addedAt: '2026-07-23T20:00:00Z'
       }
     ]);
   });
 
-  it('should add book to library', () => {
-    service.addBookToLibrary('b1', 'READING').subscribe(res => {
-      expect(res.id).toBe('ub1');
-    });
+  it('should add book to library with its initial state', () => {
+    service.addBookToLibrary('b1', 'READING').subscribe();
 
     const req = httpMock.expectOne('/api/v1/library/books');
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ bookId: 'b1', state: 'READING' });
-
+    expect(req.request.body).toEqual({ bookId: 'b1', initialState: 'READING' });
     req.flush({
-      id: 'ub1',
-      userId: 'u1',
-      bookId: 'b1',
-      book: { id: 'b1', isbn: '123', title: 'Dune', author: 'Herbert', description: '', pageCount: 400 },
-      state: 'READING',
-      currentPage: 0,
-      totalPages: 400,
-      percentageCompleted: 0
-    });
+        entryId: 'e1',
+        userId: 'u1',
+        bookId: 'b1',
+        book: { title: 'Dune', coverUrl: null, pageCount: 400 },
+        state: 'READING',
+        progress: { pagesRead: 0, percentage: 0 },
+        startedAt: null,
+        finishedAt: null,
+        addedAt: '2026-07-23T20:00:00Z'
+      });
   });
 
-  it('should update reading progress', () => {
-    service.updateReadingProgress('ub1', 200).subscribe(res => {
-      expect(res.currentPage).toBe(200);
-    });
+  it('should update reading progress by pages read', () => {
+    let percentage: number | null = null;
+    service.updateReadingProgress('e1', 200).subscribe(res => (percentage = res.completionPercentage));
 
-    const req = httpMock.expectOne('/api/v1/library/books/ub1/progress');
+    const req = httpMock.expectOne('/api/v1/library/books/e1/progress');
     expect(req.request.method).toBe('PATCH');
-    expect(req.request.body).toEqual({ currentPage: 200 });
-
-    req.flush({
-      id: 'ub1',
-      userId: 'u1',
-      bookId: 'b1',
-      book: { id: 'b1', isbn: '123', title: 'Dune', author: 'Herbert', description: '', pageCount: 400 },
-      state: 'READING',
-      currentPage: 200,
-      totalPages: 400,
-      percentageCompleted: 50.0
-    });
+    expect(req.request.body).toEqual({ pagesRead: 200 });
+    req.flush({ entryId: 'e1', pagesRead: 200, completionPercentage: 50, readingState: 'READING' });
+    expect(percentage).toBe(50);
   });
 });

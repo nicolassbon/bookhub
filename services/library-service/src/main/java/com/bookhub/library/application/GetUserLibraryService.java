@@ -15,6 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class GetUserLibraryService {
 
+  private static final int MIN_FINISHED_YEAR = 1900;
+  private static final int MAX_FINISHED_YEAR = 9999;
+
   private final UserBookRepository userBookRepository;
 
   @Transactional(readOnly = true)
@@ -25,6 +28,23 @@ public class GetUserLibraryService {
   @Transactional(readOnly = true)
   public List<UserBook> getLibraryEntriesByState(final UUID userId, final ReadingState state) {
     return userBookRepository.findByUserIdAndState(userId, state);
+  }
+
+  /** Entries last finished within the UTC calendar year; a null {@code state} means any state. */
+  @Transactional(readOnly = true)
+  public List<UserBook> getLibraryEntriesByFinishedYear(
+      final UUID userId, final int finishedYear, final ReadingState state) {
+    if (finishedYear < MIN_FINISHED_YEAR || finishedYear > MAX_FINISHED_YEAR) {
+      throw new IllegalArgumentException(
+          "finishedYear must be between " + MIN_FINISHED_YEAR + " and " + MAX_FINISHED_YEAR);
+    }
+
+    return userBookRepository
+        .findByUserIdAndFinishedBetween(
+            userId, UtcYear.startOf(finishedYear), UtcYear.startOf(finishedYear + 1))
+        .stream()
+        .filter(entry -> state == null || entry.getState() == state)
+        .toList();
   }
 
   @Transactional(readOnly = true)

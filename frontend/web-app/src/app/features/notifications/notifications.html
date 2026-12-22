@@ -12,13 +12,13 @@
   } @else {
     <div class="notifications-list">
       @for (item of notifications(); track item.id) {
-        <div class="notification-card" [class.unread]="!item.read">
+        <div class="notification-card" [class.unread]="item.status === 'UNREAD'">
           <div class="notification-header">
             <span class="notification-title">{{ item.title }}</span>
             <span class="notification-date">{{ item.createdAt | date:'short' }}</span>
           </div>
           <p class="notification-message">{{ item.message }}</p>
-          @if (!item.read) {
+          @if (item.status === 'UNREAD') {
             <button type="button" class="btn-mark-read" (click)="markAsRead(item.id)">
               Marcar como leída
             </button>

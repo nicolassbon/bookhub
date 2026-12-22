@@ -7,6 +7,7 @@ User library service for BookHub.
 - add books to a user's library
 - retrieve a user's library and owned entries
 - retrieve a single owned library entry
+- remove an owned library entry
 - update reading state
 - update reading progress
 - manage yearly reading goals
@@ -22,8 +23,9 @@ User library service for BookHub.
 
 - `POST /api/v1/library/books`
 - `GET /api/v1/library/me`
-- `GET /api/v1/library/me/books`
+- `GET /api/v1/library/me/books` — optional `state` and `finishedYear` filters
 - `GET /api/v1/library/books/{entryId}`
+- `DELETE /api/v1/library/books/{entryId}` — owner only
 - `PATCH /api/v1/library/books/{entryId}/state`
 - `PATCH /api/v1/library/books/{entryId}/progress`
 
@@ -58,6 +60,18 @@ User library service for BookHub.
 - Depends on `CATALOG_SERVICE_URL` for catalog enrichment and validation.
 - Depends on `IDENTITY_SERVICE_URL` for service token acquisition.
 - Requires `SERVICE_CLIENT_ID` and `SERVICE_CLIENT_SECRET` for authenticating to identity-service's service-token endpoint.
+
+## API documentation
+
+The OpenAPI 3 document is served at `/v3/api-docs` and aggregated by the gateway at `/swagger-ui.html`.
+
+## Demo profile
+
+Run with `SPRING_PROFILES_ACTIVE=local,demo`:
+
+- Seeds the demo user with 16 library entries, a yearly goal, and 2 reviews.
+
+The seed is an idempotent Flyway callback in `src/main/resources/db/demo/`. It runs after every migrate and is not recorded in the schema history.
 
 ## Persistence
 

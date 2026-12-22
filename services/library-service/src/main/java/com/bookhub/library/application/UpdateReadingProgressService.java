@@ -5,7 +5,6 @@ import com.bookhub.library.application.error.LibraryEntryOwnershipException;
 import com.bookhub.library.domain.ReadingState;
 import com.bookhub.library.domain.UserBook;
 import com.bookhub.library.domain.UserBookRepository;
-import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,13 +35,11 @@ public class UpdateReadingProgressService {
     }
 
     final ReadingState stateBefore = userBook.getState();
-    final Instant finishedAtBefore = userBook.getFinishedAt();
     userBook.updateProgress(pagesRead);
     final UserBook saved = userBookRepository.save(userBook);
 
     if (stateBefore != ReadingState.READ && saved.getState() == ReadingState.READ) {
-      yearlyGoalProgressService.onBookCompleted(
-          userId, saved.getBookId(), finishedAtBefore, saved.getFinishedAt());
+      yearlyGoalProgressService.recalculate(userId, saved.getFinishedAt());
     }
 
     return saved;

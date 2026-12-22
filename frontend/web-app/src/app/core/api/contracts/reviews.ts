@@ -1,11 +1,10 @@
 export interface ReviewResponse {
   id: string;
   userId: string;
-  userDisplayName?: string;
   bookId: string;
   rating: number;
-  content: string;
-  status: 'VISIBLE' | 'HIDDEN';
+  content: string | null;
+  status: 'VISIBLE' | 'HIDDEN' | 'FLAGGED';
   createdAt: string;
   updatedAt?: string;
 }

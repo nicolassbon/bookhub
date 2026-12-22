@@ -36,6 +36,18 @@ Catalog and book discovery service for BookHub.
 - Open Library integration is configured under `catalog.providers.openlibrary.*`.
 - Circuit-breaker behavior is configured under `catalog.providers.openlibrary.circuit-breaker.*`.
 
+## API documentation
+
+The OpenAPI 3 document is served at `/v3/api-docs` and aggregated by the gateway at `/swagger-ui.html`.
+
+## Demo profile
+
+Run with `SPRING_PROFILES_ACTIVE=local,demo`:
+
+- Seeds 30 books with real Open Library work references.
+
+The seed is an idempotent Flyway callback in `src/main/resources/db/demo/`. It runs after every migrate and is not recorded in the schema history.
+
 ## Persistence
 
 Flyway migrations live in `src/main/resources/db/migration/` and currently cover initial catalog schema, trigram indexes, page-count support, and the `source` field for tracking book origins.

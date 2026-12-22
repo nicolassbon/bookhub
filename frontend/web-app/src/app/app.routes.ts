@@ -17,6 +17,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/register').then(m => m.RegisterComponent)
   },
   {
+    path: 'forgot-password',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/forgot-password').then(m => m.ForgotPasswordComponent)
+  },
+  {
+    // Open to everyone: the emailed link must work even with a session open.
+    path: 'reset-password',
+    loadComponent: () => import('./features/auth/reset-password').then(m => m.ResetPasswordComponent)
+  },
+  {
     path: 'catalog',
     loadComponent: () => import('./features/catalog/catalog-search').then(m => m.CatalogSearchComponent)
   },

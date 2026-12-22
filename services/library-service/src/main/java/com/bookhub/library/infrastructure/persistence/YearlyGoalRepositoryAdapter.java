@@ -20,6 +20,11 @@ public class YearlyGoalRepositoryAdapter implements YearlyGoalRepository {
   }
 
   @Override
+  public Optional<YearlyGoal> findByUserIdAndYearForUpdate(final UUID userId, final int year) {
+    return jpa.findByUserIdAndYearForUpdate(userId, year).map(mapper::toDomain);
+  }
+
+  @Override
   public YearlyGoal save(final YearlyGoal goal) {
     final YearlyGoalEntity entity = mapper.toEntity(goal);
     final YearlyGoalEntity saved = jpa.save(entity);

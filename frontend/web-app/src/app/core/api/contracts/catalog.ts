@@ -1,18 +1,12 @@
-export interface BookResponse {
+export interface BookSummary {
   id: string;
-  isbn: string;
   title: string;
-  author: string;
-  description: string;
-  pageCount: number;
-  coverUrl?: string;
-  publishedYear?: number;
+  authorName: string | null;
+  coverUrl: string | null;
 }
 
-export interface BookSearchResponse {
-  content: BookResponse[];
-  pageNumber: number;
-  pageSize: number;
-  totalElements: number;
-  totalPages: number;
+export interface BookDetail extends BookSummary {
+  isbn13: string | null;
+  sourceReference: string | null;
+  publishedYear: number | null;
 }

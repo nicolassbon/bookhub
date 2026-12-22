@@ -121,22 +121,4 @@
       color: var(--bh-color-text-secondary);
     }
   }
-
-  .description-box {
-    background-color: var(--bh-color-bg-surface);
-    border: 1px solid var(--bh-color-border);
-    border-radius: var(--bh-radius-lg);
-    padding: 24px;
-
-    h3 {
-      font-size: 1.1rem;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-
-    p {
-      line-height: 1.6;
-      color: var(--bh-color-text-secondary);
-    }
-  }
 }

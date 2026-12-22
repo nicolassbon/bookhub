@@ -1,13 +1,15 @@
+export type GoalStatus = 'IN_PROGRESS' | 'ACHIEVED' | 'MISSED';
+
 export interface YearlyGoalResponse {
-  id: string;
-  userId: string;
+  goalId: string;
   year: number;
   targetBooks: number;
-  booksReadCount: number;
-  percentageAchieved: number;
-  isAchieved: boolean;
+  completedBooks: number;
+  status: GoalStatus;
+  progressPercentage: number | null;
 }
 
 export interface UpdateYearlyGoalRequest {
+  year: number;
   targetBooks: number;
 }

@@ -2,6 +2,12 @@
   <h2>Iniciar Sesión en BookHub</h2>
   <p class="auth-subtitle">Ingresá a tu cuenta para continuar con tus lecturas</p>
 
+  @if (wasPasswordReset && !errorMessage()) {
+    <div class="alert success" role="status">
+      Tu contraseña se actualizó. Ya podés ingresar con la nueva.
+    </div>
+  }
+
   @if (errorMessage()) {
     <div class="alert error" role="alert">
       {{ errorMessage() }}

@@ -42,7 +42,7 @@ public class SecurityConfig {
                         "/actuator/health/**",
                         "/actuator/info")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/actuator/prometheus")
+                    .requestMatchers(HttpMethod.GET, "/actuator/prometheus", "/v3/api-docs")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/v1/auth/service-token")
                     .permitAll()
