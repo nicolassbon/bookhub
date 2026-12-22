@@ -21,6 +21,11 @@ Single public HTTP entrypoint for BookHub backend services.
 - `/api/v1/admin/books/**` -> `catalog-service`
 - `/api/v1/admin/reviews/**` -> `library-service`
 - `/api/v1/admin/metrics/**` -> `library-service`
+- `/v3/api-docs/{identity,catalog,library}` -> `/v3/api-docs` of the matching service
+
+## API documentation
+
+`/swagger-ui.html` serves a Swagger UI that aggregates the OpenAPI documents of the three backend services. When a service is added, add its `*-api-docs-route` and its entry under `springdoc.swagger-ui.urls`.
 
 ## Configuration highlights
 

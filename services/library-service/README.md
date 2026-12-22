@@ -61,6 +61,10 @@ User library service for BookHub.
 - Depends on `IDENTITY_SERVICE_URL` for service token acquisition.
 - Requires `SERVICE_CLIENT_ID` and `SERVICE_CLIENT_SECRET` for authenticating to identity-service's service-token endpoint.
 
+## API documentation
+
+The OpenAPI 3 document is served at `/v3/api-docs` and aggregated by the gateway at `/swagger-ui.html`.
+
 ## Persistence
 
 Flyway migrations live in `src/main/resources/db/migration/` and currently include user books, yearly goals, reviews, notifications, and PRD-alignment changes for the user-books model.

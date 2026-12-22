@@ -43,7 +43,7 @@ public class SecurityConfig {
                     .hasAuthority("ROLE_SERVICE")
                     .requestMatchers("/actuator/health/**")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/actuator/prometheus")
+                    .requestMatchers(HttpMethod.GET, "/actuator/prometheus", "/v3/api-docs")
                     .permitAll()
                     .requestMatchers("/api/v1/admin/**")
                     .hasAuthority("ROLE_ADMIN")

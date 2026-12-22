@@ -38,7 +38,10 @@ class GatewayApplicationLocalProfileTests {
             "library-reviews-route",
             "library-book-reviews-route",
             "library-notifications-route",
-            "library-admin-route");
+            "library-admin-route",
+            "identity-api-docs-route",
+            "catalog-api-docs-route",
+            "library-api-docs-route");
 
     assertThat(routeDefinitions)
         .anyMatch(

@@ -45,6 +45,10 @@ Identity and authentication service for BookHub.
 - SMTP timeouts are bounded through `SPRING_MAIL_SMTP_CONNECTION_TIMEOUT_MS`, `SPRING_MAIL_SMTP_TIMEOUT_MS`, and `SPRING_MAIL_SMTP_WRITE_TIMEOUT_MS`.
 - Uses refresh-token hashing and configurable cookie settings under `auth.refresh-token.*`.
 
+## API documentation
+
+The OpenAPI 3 document is served at `/v3/api-docs` and aggregated by the gateway at `/swagger-ui.html`.
+
 ## Persistence
 
 Flyway migrations live in `src/main/resources/db/migration/` and currently cover users, refresh tokens, password-reset tokens, refresh-token hashing, and password-reset token constraints.

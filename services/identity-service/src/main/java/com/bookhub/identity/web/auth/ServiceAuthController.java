@@ -4,6 +4,8 @@ import com.bookhub.identity.application.auth.InvalidServiceCredentialsException;
 import com.bookhub.identity.application.auth.ServiceTokenIssuer;
 import com.bookhub.identity.application.auth.TokenIssuer.IssuedTokenPair;
 import com.bookhub.identity.domain.auth.ServicePrincipal;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Base64;
@@ -34,9 +36,11 @@ public class ServiceAuthController {
     this.expectedClientSecret = expectedClientSecret;
   }
 
+  @SecurityRequirement(name = "serviceBasicAuth")
   @PostMapping("/service-token")
   public ResponseEntity<IssuedTokenPair> issueServiceToken(
-      @RequestHeader(value = "Authorization", required = false) final String authHeader) {
+      @Parameter(hidden = true) @RequestHeader(value = "Authorization", required = false)
+          final String authHeader) {
 
     // HTTP Basic auth scheme is case-insensitive per RFC 7235
     if (authHeader == null

@@ -3,6 +3,7 @@ package com.bookhub.library.web.review;
 import com.bookhub.library.application.GetReviewService;
 import com.bookhub.library.application.ManageReviewService;
 import com.bookhub.library.domain.Review;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
@@ -49,6 +50,7 @@ public class ReviewController {
     return ResponseEntity.ok(ReviewResponse.from(review));
   }
 
+  @SecurityRequirements
   @GetMapping("/books/{bookId}/reviews")
   public ResponseEntity<List<ReviewResponse>> getReviews(@PathVariable final UUID bookId) {
     final List<ReviewResponse> responses =

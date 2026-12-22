@@ -208,6 +208,20 @@ class SecurityIntegrationTest {
     mockMvc.perform(get("/actuator/env")).andExpect(status().isUnauthorized());
   }
 
+  @Test
+  void apiDocsArePublicAndDescribeOnlyGatewayFacingEndpoints() throws Exception {
+    mockMvc
+        .perform(get("/v3/api-docs"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.info.title").value("BookHub Catalog API"))
+        .andExpect(jsonPath("$.servers[0].url").value("/"))
+        .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
+        .andExpect(jsonPath("$.paths['/api/v1/books'].get.security").isEmpty())
+        .andExpect(jsonPath("$.paths['/api/v1/admin/books'].get").exists())
+        .andExpect(jsonPath("$.paths['/api/v1/admin/books'].get.security").doesNotExist())
+        .andExpect(jsonPath("$.paths['/api/v1/internal/books/{bookId}']").doesNotExist());
+  }
+
   private static String signServiceJwt(final String subject, final String role) throws Exception {
     final KeyFactory keyFactory = KeyFactory.getInstance("RSA");
 

@@ -13,6 +13,21 @@ This document translates the bounded contexts into implementable service contrac
 - Error contracts must be predictable and consistent.
 - Admin endpoints are allowed, but must stay scoped to each service's owned domain.
 
+## Machine-readable contracts (OpenAPI)
+
+Each backend service generates an OpenAPI 3 document from its controllers at `GET /v3/api-docs`. The gateway exposes one document per service and a Swagger UI that aggregates them:
+
+| Gateway path | Content |
+| --- | --- |
+| `/swagger-ui.html` | Aggregated Swagger UI with a selector per service |
+| `/v3/api-docs/identity` | identity-service document |
+| `/v3/api-docs/catalog` | catalog-service document |
+| `/v3/api-docs/library` | library-service document |
+
+- These endpoints are public and read-only. Operations keep their own authentication rules.
+- Internal endpoints (`/api/v1/internal/**`) are not routed by the gateway and are left out of the published documents.
+- This document remains the source of truth for intent and business rules; OpenAPI describes the executable shape.
+
 ---
 
 ## 1. identity-service contract

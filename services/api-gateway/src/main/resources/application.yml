@@ -54,6 +54,24 @@ spring:
               uri: ${LIBRARY_SERVICE_URL:http://library-service:8083}
               predicates:
                 - Path=/api/v1/admin/reviews/**, /api/v1/admin/metrics/**
+            - id: identity-api-docs-route
+              uri: ${IDENTITY_SERVICE_URL:http://identity-service:8081}
+              predicates:
+                - Path=/v3/api-docs/identity
+              filters:
+                - SetPath=/v3/api-docs
+            - id: catalog-api-docs-route
+              uri: ${CATALOG_SERVICE_URL:http://catalog-service:8082}
+              predicates:
+                - Path=/v3/api-docs/catalog
+              filters:
+                - SetPath=/v3/api-docs
+            - id: library-api-docs-route
+              uri: ${LIBRARY_SERVICE_URL:http://library-service:8083}
+              predicates:
+                - Path=/v3/api-docs/library
+              filters:
+                - SetPath=/v3/api-docs
           globalcors:
             add-to-simple-url-handler-mapping: true
             cors-configurations:
@@ -66,6 +84,16 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
   forward-headers-strategy: framework
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: identity
+        url: /v3/api-docs/identity
+      - name: catalog
+        url: /v3/api-docs/catalog
+      - name: library
+        url: /v3/api-docs/library
 
 management:
   prometheus:

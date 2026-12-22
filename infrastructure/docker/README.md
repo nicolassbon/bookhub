@@ -79,6 +79,7 @@ docker compose -f compose.yml up --build -d
 ## Host endpoints
 
 - Gateway API (public entrypoint): `http://localhost:8080`
+- Aggregated Swagger UI: `http://localhost:8080/swagger-ui.html`
 - Identity DB: `localhost:5432`
 - Identity Redis: `localhost:6379`
 - Catalog DB: `localhost:5433`
