@@ -17,7 +17,6 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
-import java.util.UUID;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -60,6 +59,7 @@ class BookControllerE2ETest {
     registry.add("spring.datasource.username", POSTGRESQL_CONTAINER::getUsername);
     registry.add("spring.datasource.password", POSTGRESQL_CONTAINER::getPassword);
     registry.add("spring.flyway.enabled", () -> true);
+    registry.add("spring.flyway.locations", () -> "classpath:db/migration");
     registry.add("catalog.providers.openlibrary.url", WIRE_MOCK_SERVER::baseUrl);
     registry.add("catalog.providers.openlibrary.circuit-breaker.minimum-number-of-calls", () -> 2);
     registry.add("catalog.providers.openlibrary.circuit-breaker.sliding-window-size", () -> 2);
@@ -80,18 +80,20 @@ class BookControllerE2ETest {
   }
 
   @Test
-  void shouldMergeSearchResultsAndPersistExternalBookOnDetailFetch() throws Exception {
-    final Book localBook =
-        bookRepository.save(
-            Book.builder()
-                .id(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"))
-                .title("The Hobbit")
-                .authorName("J.R.R. Tolkien")
-                .sourceReference("OL123W")
-                .source("OPEN_LIBRARY")
-                .isbn13("9780261103344")
-                .build());
+  void shouldAnswerFromTheCatalogWithoutCallingTheProvider() throws Exception {
+    final Book localBook = saveBook("OL123W", "The Hobbit", "J.R.R. Tolkien");
 
+    mockMvc
+        .perform(get("/api/v1/books").queryParam("q", "hobbit tolkien"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(1))
+        .andExpect(jsonPath("$[0].id").value(localBook.getId().toString()));
+
+    WIRE_MOCK_SERVER.verify(exactly(0), WireMock.getRequestedFor(urlPathEqualTo("/search.json")));
+  }
+
+  @Test
+  void shouldImportProviderResultsOnceWhenTheCatalogHasNoMatch() throws Exception {
     WIRE_MOCK_SERVER.stubFor(
         WireMock.get(urlPathEqualTo("/search.json"))
             .willReturn(
@@ -99,14 +101,6 @@ class BookControllerE2ETest {
                     """
                 {
                   "docs": [
-                    {
-                      "key": "/works/OL123W",
-                      "title": "The Hobbit",
-                      "author_name": ["J.R.R. Tolkien"],
-                      "isbn": ["9780261103344"],
-                      "cover_i": 111,
-                      "first_publish_year": 1937
-                    },
                     {
                       "key": "/works/OL999W",
                       "title": "Unfinished Tales",
@@ -119,32 +113,61 @@ class BookControllerE2ETest {
                 }
                 """)));
 
-    mockMvc
-        .perform(get("/api/v1/books").queryParam("q", "tolkien"))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$[0].id").value(localBook.getId().toString()))
-        .andExpect(jsonPath("$[1].id").value("ext:ol:OL999W"));
+    for (int attempt = 0; attempt < 2; attempt++) {
+      mockMvc
+          .perform(get("/api/v1/books").queryParam("q", "unfinished tales"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.length()").value(1))
+          .andExpect(jsonPath("$[0].id").value(storedId("OL999W")));
+    }
 
+    WIRE_MOCK_SERVER.verify(exactly(1), WireMock.getRequestedFor(urlPathEqualTo("/search.json")));
+  }
+
+  @Test
+  void shouldPersistExternalBookOnDetailFetch() throws Exception {
     WIRE_MOCK_SERVER.stubFor(
-        WireMock.get(urlPathMatching("/works/OL999W.json"))
+        WireMock.get(urlPathMatching("/works/OL777W.json"))
             .willReturn(
                 okJson(
                     """
                         {
-                          "key": "/works/OL999W",
-                          "title": "Unfinished Tales",
+                          "key": "/works/OL777W",
+                          "title": "Roverandom",
                           "covers": [222]
                         }
                         """)));
 
     mockMvc
-        .perform(get("/api/v1/books/{id}", "ext:ol:OL999W"))
+        .perform(get("/api/v1/books/{id}", "ext:ol:OL777W"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").isNotEmpty())
-        .andExpect(jsonPath("$.sourceReference").value("OL999W"))
-        .andExpect(jsonPath("$.title").value("Unfinished Tales"));
+        .andExpect(jsonPath("$.sourceReference").value("OL777W"))
+        .andExpect(jsonPath("$.title").value("Roverandom"));
 
-    assertThat(bookRepository.findBySourceReference("OL999W")).isPresent();
+    assertThat(bookRepository.findBySourceReference("OL777W")).isPresent();
+  }
+
+  private Book saveBook(final String reference, final String title, final String author) {
+    return bookRepository.save(
+        Book.builder()
+            .title(title)
+            .authorName(author)
+            .sourceReference(reference)
+            .source("OPEN_LIBRARY")
+            .build());
+  }
+
+  private org.hamcrest.Matcher<String> storedId(final String reference) {
+    return new org.hamcrest.CustomTypeSafeMatcher<>("stored id of " + reference) {
+      @Override
+      protected boolean matchesSafely(final String id) {
+        return bookRepository
+            .findBySourceReference(reference)
+            .map(book -> book.getId().toString().equals(id))
+            .orElse(false);
+      }
+    };
   }
 
   @Test

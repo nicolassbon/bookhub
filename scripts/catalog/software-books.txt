@@ -1,0 +1,534 @@
+# Hand-picked software books: title | author surname | known Spanish title (optional).
+# A Spanish title is only used when Open Library confirms an edition or work with that title.
+
+# Craft
+Clean Code | Martin | Código limpio
+Clean Architecture | Martin | Arquitectura limpia
+The Clean Coder | Martin | El limpiador de código
+Clean Agile | Martin | Desarrollo ágil esencial
+Clean Craftsmanship | Martin | La artesanía del código limpio
+Functional Design | Martin
+We, Programmers | Martin
+Agile Software Development, Principles, Patterns, and Practices | Martin
+Agile Principles, Patterns, and Practices in C# | Martin
+UML for Java Programmers | Martin | UML para programadores Java
+The Pragmatic Programmer | Hunt | El programador pragmático
+Pragmatic Thinking and Learning | Hunt
+Code Complete | McConnell | Código completo
+Rapid Development | McConnell | Desarrollo y gestión de proyectos informáticos
+Software Estimation | McConnell
+More Effective Agile | McConnell
+Refactoring | Fowler | Refactoring
+Refactoring to Patterns | Kerievsky
+Working Effectively with Legacy Code | Feathers
+A Philosophy of Software Design | Ousterhout
+The Art of Readable Code | Boswell
+Implementation Patterns | Beck
+Tidy First? | Beck
+Smalltalk Best Practice Patterns | Beck
+Five Lines of Code | Clausen
+Good Code, Bad Code | Long
+The Programmer's Brain | Hermans
+Beautiful Code | Oram
+97 Things Every Programmer Should Know | Henney
+Software Craftsmanship | McBreen
+The Software Craftsman | Mancuso
+Apprenticeship Patterns | Hoover
+The Passionate Programmer | Fowler
+Coders at Work | Seibel
+Code Simplicity | Kanat-Alexander
+Elegant Objects | Bugayenko
+Your Code as a Crime Scene | Tornhill
+Software Design X-Rays | Tornhill
+Growing Object-Oriented Software, Guided by Tests | Freeman
+Object-Oriented Software Construction | Meyer | Construcción de software orientado a objetos
+Object-Oriented Analysis and Design with Applications | Booch | Análisis y diseño orientado a objetos
+Practical Object-Oriented Design in Ruby | Metz
+99 Bottles of OOP | Metz
+Structure and Interpretation of Computer Programs | Abelson
+Software Design for Flexibility | Hanson
+The Practice of Programming | Kernighan | La práctica de la programación
+The Elements of Programming Style | Kernighan
+Programming Pearls | Bentley
+Literate Programming | Knuth
+Modern Software Engineering | Farley
+Software Engineering at Google | Winters
+Software Engineering | Sommerville | Ingeniería del software
+Software Engineering: A Practitioner's Approach | Pressman | Ingeniería del software: un enfoque práctico
+Engineering Software Products | Sommerville
+The Missing README | Riccomini
+Looks Good to Me | Braganza
+Code That Fits in Your Head | Seemann
+Dependency Injection Principles, Practices, and Patterns | Seemann
+
+# Patterns and architecture
+Design Patterns | Gamma | Patrones de diseño
+Head First Design Patterns | Freeman
+Head First Object-Oriented Analysis and Design | McLaughlin
+Head First Software Architecture | Gandhi
+Patterns of Enterprise Application Architecture | Fowler
+Analysis Patterns | Fowler
+UML Distilled | Fowler | UML gota a gota
+Domain-Specific Languages | Fowler
+NoSQL Distilled | Sadalage
+Pattern-Oriented Software Architecture | Buschmann
+Applying UML and Patterns | Larman | UML y patrones
+Enterprise Integration Patterns | Hohpe
+The Software Architect Elevator | Hohpe
+Domain-Driven Design | Evans
+Implementing Domain-Driven Design | Vernon
+Domain-Driven Design Distilled | Vernon
+Strategic Monoliths and Microservices | Vernon
+Learning Domain-Driven Design | Khononov
+Balancing Coupling in Software Design | Khononov
+Patterns, Principles, and Practices of Domain-Driven Design | Millett
+Domain Modeling Made Functional | Wlaschin
+Domain Storytelling | Hofer
+Get Your Hands Dirty on Clean Architecture | Hombergs
+Fundamentals of Software Architecture | Richards | Fundamentos de arquitectura de software
+Software Architecture: The Hard Parts | Ford
+Building Evolutionary Architectures | Ford
+Software Architecture in Practice | Bass
+Documenting Software Architectures | Clements
+Software Architecture for Developers | Brown
+Design It! | Keeling
+Just Enough Software Architecture | Fairbanks
+Communication Patterns | Read
+Building Microservices | Newman
+Monolith to Microservices | Newman
+Building Micro-Frontends | Mezzalira
+Micro Frontends in Action | Geers
+Microservices Patterns | Richardson
+Microservice Architecture | Nadareishvili
+Production-Ready Microservices | Fowler
+Designing Data-Intensive Applications | Kleppmann
+Understanding Distributed Systems | Vitillo
+Designing Distributed Systems | Burns
+Distributed Systems | Tanenbaum | Sistemas distribuidos
+Distributed Systems: Concepts and Design | Coulouris | Sistemas distribuidos: conceptos y diseño
+Database Internals | Petrov
+Streaming Systems | Akidau
+Building Event-Driven Microservices | Bellemare
+Designing Event-Driven Systems | Stopford
+Flow Architectures | Urquhart
+System Design Interview | Xu
+Machine Learning System Design Interview | Aminian
+Release It! | Nygard
+Data Mesh | Dehghani
+API Design Patterns | Geewax
+The Design of Web APIs | Lauret
+RESTful Web APIs | Richardson
+RESTful Web Services | Richardson
+REST in Practice | Webber
+Building Secure and Reliable Systems | Adkins
+Facilitating Software Architecture | Harmel-Law
+The Architecture of Open Source Applications | Brown
+
+# Testing
+Test-Driven Development | Beck
+Unit Testing: Principles, Practices, and Patterns | Khorikov
+The Art of Unit Testing | Osherove
+xUnit Test Patterns | Meszaros
+Effective Software Testing | Aniche
+Agile Testing | Crispin
+Lessons Learned in Software Testing | Kaner
+The Art of Software Testing | Myers
+How Google Tests Software | Whittaker
+Explore It! | Hendrickson
+BDD in Action | Smart
+Specification by Example | Adzic
+The Cucumber Book | Wynne
+Learning Test-Driven Development | Khan
+Test Driven | Koskela
+Effective Unit Testing | Koskela
+
+# Process, teams and management
+Extreme Programming Explained | Beck | Una explicación de la programación extrema
+Planning Extreme Programming | Beck
+The Mythical Man-Month | Brooks | El mítico hombre-mes
+The Design of Design | Brooks
+Peopleware | DeMarco
+Slack | DeMarco
+The Deadline | DeMarco | La fecha límite
+Scrum | Sutherland | Scrum
+User Stories Applied | Cohn
+Agile Estimating and Planning | Cohn
+Succeeding with Agile | Cohn
+User Story Mapping | Patton
+Essential Scrum | Rubin
+Kanban | Anderson | Kanban
+Lean Software Development | Poppendieck
+The Lean Startup | Ries | El método Lean Startup
+Inspired | Cagan
+Empowered | Cagan
+Continuous Discovery Habits | Torres
+Escaping the Build Trap | Perri
+Shape Up | Singer
+Getting Real | Fried
+Rework | Fried | Reinicia
+Accelerate | Forsgren
+Team Topologies | Skelton
+The Phoenix Project | Kim
+The Unicorn Project | Kim
+The DevOps Handbook | Kim
+The Goal | Goldratt | La meta
+Continuous Delivery | Humble
+Lean Enterprise | Humble
+The Manager's Path | Fournier
+An Elegant Puzzle | Larson
+Staff Engineer | Larson
+The Staff Engineer's Path | Reilly
+Software Engineering: The Soft Parts | Osmani
+Managing Humans | Lopp
+Being Geek | Lopp
+Debugging Teams | Fitzpatrick
+Driving Technical Change | Ryan
+Soft Skills | Sonmez
+Cracking the Coding Interview | McDowell
+Programming Interviews Exposed | Mongan
+Elements of Programming Interviews | Aziz
+The Effective Engineer | Lau
+Making Software | Oram
+Agile Retrospectives | Derby
+
+# Algorithms and computer science
+Introduction to Algorithms | Cormen
+Algorithms | Sedgewick | Algoritmos
+Algorithms in C++ | Sedgewick | Algoritmos en C++
+The Algorithm Design Manual | Skiena
+Grokking Algorithms | Bhargava
+Algorithms to Live By | Christian
+The Art of Computer Programming | Knuth | El arte de programar ordenadores
+Concrete Mathematics | Knuth
+Data Structures and Algorithms | Aho | Estructuras de datos y algoritmos
+Algorithms + Data Structures = Programs | Wirth | Algoritmos + estructuras de datos = programas
+Data Structures and Algorithms in Java | Goodrich
+Algorithm Design | Kleinberg
+Compilers: Principles, Techniques, and Tools | Aho | Compiladores: principios, técnicas y herramientas
+Crafting Interpreters | Nystrom
+Writing an Interpreter in Go | Ball
+Writing a Compiler in Go | Ball
+Types and Programming Languages | Pierce
+Programming Language Pragmatics | Scott
+Introduction to the Theory of Computation | Sipser
+Introduction to Automata Theory, Languages, and Computation | Hopcroft | Introducción a la teoría de autómatas, lenguajes y computación
+Code: The Hidden Language of Computer Hardware and Software | Petzold
+The Annotated Turing | Petzold
+The Elements of Computing Systems | Nisan
+But How Do It Know? | Scott
+Computer Systems: A Programmer's Perspective | Bryant
+Computer Organization and Design | Patterson | Estructura y diseño de computadores
+Computer Architecture: A Quantitative Approach | Hennessy
+Structured Computer Organization | Tanenbaum | Organización de computadoras
+Modern Operating Systems | Tanenbaum | Sistemas operativos modernos
+Operating Systems: Design and Implementation | Tanenbaum | Sistemas operativos: diseño e implementación
+Operating System Concepts | Silberschatz | Fundamentos de sistemas operativos
+Operating Systems: Three Easy Pieces | Arpaci-Dusseau
+Operating Systems | Stallings | Sistemas operativos
+Computer Networks | Tanenbaum | Redes de computadoras
+Computer Networking: A Top-Down Approach | Kurose | Redes de computadoras: un enfoque descendente
+TCP/IP Illustrated | Stevens
+Database System Concepts | Silberschatz | Fundamentos de bases de datos
+An Introduction to Database Systems | Date | Introducción a los sistemas de bases de datos
+Fundamentals of Database Systems | Elmasri | Fundamentos de sistemas de bases de datos
+Discrete Mathematics and Its Applications | Rosen | Matemática discreta y sus aplicaciones
+Gödel, Escher, Bach | Hofstadter | Gödel, Escher, Bach
+How to Solve It | Polya | Cómo plantear y resolver problemas
+Think Like a Programmer | Spraul
+A Common-Sense Guide to Data Structures and Algorithms | Wengrow
+Turing's Cathedral | Dyson | La catedral de Turing
+The Pattern on the Stone | Hillis
+
+# Java and JVM
+Effective Java | Bloch
+Java Concurrency in Practice | Goetz
+Java Puzzlers | Bloch
+Core Java | Horstmann | Core Java
+Head First Java | Sierra
+Thinking in Java | Eckel | Piensa en Java
+Java: The Complete Reference | Schildt | Java: manual de referencia
+Java: How to Program | Deitel | Cómo programar en Java
+Modern Java in Action | Urma
+Java 8 in Action | Urma
+Java Performance | Oaks
+Optimizing Java | Evans
+Optimizing Cloud Native Java | Evans
+The Well-Grounded Java Developer | Evans
+Java Generics and Collections | Naftalin
+Spring in Action | Walls
+Spring Boot in Action | Walls
+Spring Boot: Up and Running | Heckler
+Spring Microservices in Action | Carnell
+Spring Security in Action | Spilca
+Spring Start Here | Spilca
+Cloud Native Java | Long
+Pro Spring | Schaefer
+Learning Spring Boot 3.0 | Turnquist
+Hibernate in Action | Bauer
+Java Persistence with Hibernate | Bauer
+High-Performance Java Persistence | Mihalcea
+Kotlin in Action | Jemerov
+Effective Kotlin | Moskala
+Programming in Scala | Odersky
+Functional Programming in Scala | Chiusano
+Troubleshooting Java | Spilca
+Expert One-on-One J2EE Design and Development | Johnson
+Core J2EE Patterns | Alur
+
+# JavaScript, TypeScript and web
+JavaScript: The Good Parts | Crockford
+JavaScript: The Definitive Guide | Flanagan | JavaScript: la guía definitiva
+Eloquent JavaScript | Haverbeke
+You Don't Know JS | Simpson
+JavaScript Patterns | Stefanov
+Learning JavaScript Design Patterns | Osmani
+Secrets of the JavaScript Ninja | Resig
+Effective JavaScript | Herman
+Effective TypeScript | Vanderkam
+Programming TypeScript | Cherny
+Learning TypeScript | Goldberg
+Learning React | Banks | Aprender a programar con React
+Fluent React | Kumar
+Angular Development with TypeScript | Fain
+Learning Angular | Bampakos
+Node.js Design Patterns | Casciaro
+Node.js in Action | Cantelon
+HTML and CSS | Duckett
+JavaScript and JQuery | Duckett
+Head First HTML and CSS | Robson
+Head First JavaScript | Freeman
+Cascading Style Sheets: The Definitive Guide | Meyer
+CSS in Depth | Grant
+CSS Secrets | Verou
+Responsive Web Design | Marcotte
+Don't Make Me Think | Krug | No me hagas pensar
+The Design of Everyday Things | Norman | La psicología de los objetos cotidianos
+About Face | Cooper
+Refactoring UI | Wathan
+High Performance Browser Networking | Grigorik
+High Performance Web Sites | Souders
+Designing Web Usability | Nielsen | Usabilidad: diseño de sitios web
+Web Performance in Action | Wagner
+
+# Other languages
+The C Programming Language | Kernighan | El lenguaje de programación C
+The C++ Programming Language | Stroustrup | El lenguaje de programación C++
+A Tour of C++ | Stroustrup
+Programming: Principles and Practice Using C++ | Stroustrup
+Effective C++ | Meyers
+Effective Modern C++ | Meyers
+C++ Primer | Lippman
+C++: How to Program | Deitel | Cómo programar en C++
+C: How to Program | Deitel | Cómo programar en C
+Expert C Programming | Linden
+Modern C | Gustedt
+C# in Depth | Skeet
+CLR via C# | Richter
+The Go Programming Language | Donovan
+Learning Go | Bodner
+Concurrency in Go | Cox-Buday
+100 Go Mistakes | Harsanyi
+Let's Go | Edwards
+The Rust Programming Language | Klabnik
+Programming Rust | Blandy
+Rust for Rustaceans | Gjengset
+Rust in Action | McNamara
+Zero To Production In Rust | Palmieri
+Fluent Python | Ramalho
+Python Crash Course | Matthes | Curso intensivo de Python
+Automate the Boring Stuff with Python | Sweigart
+Learning Python | Lutz
+Python Cookbook | Beazley
+Effective Python | Slatkin
+Think Python | Downey
+Architecture Patterns with Python | Percival
+Test-Driven Development with Python | Percival
+Python Tricks | Bader
+Two Scoops of Django | Greenfeld
+Programming Ruby | Thomas
+Eloquent Ruby | Olsen
+The Ruby Programming Language | Flanagan
+Agile Web Development with Rails | Ruby
+Programming Elixir | Thomas
+Programming Phoenix | McCord
+Programming Erlang | Armstrong
+Learn You a Haskell for Great Good! | Lipovaca | ¡Aprende Haskell por el bien de todos!
+Real World Haskell | O'Sullivan
+Programming in Haskell | Hutton
+Clojure for the Brave and True | Higginbotham
+The Joy of Clojure | Fogus
+Land of Lisp | Barski
+Practical Common Lisp | Seibel
+On Lisp | Graham
+The Little Schemer | Friedman
+How to Design Programs | Felleisen
+Seven Languages in Seven Weeks | Tate
+Seven Databases in Seven Weeks | Redmond
+Grokking Simplicity | Normand
+Functional Programming in Java | Subramaniam
+Head First Python | Barry
+Head First C# | Stellman
+Head First Kotlin | Griffiths
+Head First Go | McGavren
+PHP and MySQL Web Development | Welling | Desarrollo web con PHP y MySQL
+Swift Programming | Mathias
+Game Programming Patterns | Nystrom
+
+# Data and databases
+SQL Performance Explained | Winand
+SQL Antipatterns | Karwin
+Learning SQL | Beaulieu | Aprende SQL
+Joe Celko's SQL for Smarties | Celko
+High Performance MySQL | Schwartz
+The Art of PostgreSQL | Fontaine
+PostgreSQL: Up and Running | Obe
+MongoDB: The Definitive Guide | Chodorow
+Redis in Action | Carlson
+Kafka: The Definitive Guide | Narkhede
+Cassandra: The Definitive Guide | Hewitt
+Graph Databases | Robinson
+Hadoop: The Definitive Guide | White
+Spark: The Definitive Guide | Chambers
+Learning Spark | Karau
+Fundamentals of Data Engineering | Reis
+The Data Warehouse Toolkit | Kimball
+Elasticsearch: The Definitive Guide | Gormley
+Relevant Search | Turnbull
+Storytelling with Data | Knaflic | Storytelling con datos
+Database Design for Mere Mortals | Hernandez
+
+# DevOps, cloud and operations
+Site Reliability Engineering | Beyer
+The Site Reliability Workbook | Beyer
+Kubernetes: Up and Running | Hightower
+Kubernetes in Action | Luksa
+Kubernetes Patterns | Ibryam
+Cloud Native DevOps with Kubernetes | Arundel
+The Kubernetes Book | Poulton
+Docker Deep Dive | Poulton
+Docker in Action | Nickoloff
+Docker: Up & Running | Matthias
+Terraform: Up & Running | Brikman
+Infrastructure as Code | Morris
+Effective DevOps | Davis
+Pro Git | Chacon | Pro Git
+Version Control with Git | Loeliger
+Learning GitHub Actions | Laster
+Observability Engineering | Majors
+Distributed Tracing in Practice | Parker
+Practical Monitoring | Julian
+Prometheus: Up & Running | Brazil
+Chaos Engineering | Rosenthal
+Systems Performance | Gregg
+BPF Performance Tools | Gregg
+Ansible for DevOps | Geerling
+Cloud Native Patterns | Davis
+Cloud Native Go | Titmus
+Designing Cloud Data Platforms | Zburivsky
+The Practice of Cloud System Administration | Limoncelli
+UNIX and Linux System Administration Handbook | Nemeth | Linux: manual de administración
+The Linux Command Line | Shotts
+How Linux Works | Ward
+Linux Pocket Guide | Barrett
+Linux Kernel Development | Love
+Understanding the Linux Kernel | Bovet
+Linux Device Drivers | Corbet
+The Linux Programming Interface | Kerrisk
+Advanced Programming in the UNIX Environment | Stevens
+The Unix Programming Environment | Kernighan | El entorno de programación UNIX
+The Art of UNIX Programming | Raymond
+UNIX: A History and a Memoir | Kernighan
+Learning the bash Shell | Newham
+sed & awk | Dougherty
+Learning the vi and Vim Editors | Robbins
+Practical Vim | Neil
+Mastering Regular Expressions | Friedl
+
+# Security
+The Web Application Hacker's Handbook | Stuttard
+Hacking: The Art of Exploitation | Erickson | Hacking: técnicas fundamentales
+Penetration Testing | Weidman
+Security Engineering | Anderson
+Threat Modeling | Shostack
+Applied Cryptography | Schneier
+Cryptography Engineering | Ferguson
+Serious Cryptography | Aumasson
+Real-World Cryptography | Wong
+Secure by Design | Johnsson
+OAuth 2 in Action | Richer
+API Security in Action | Madden
+Secrets and Lies | Schneier
+The Art of Deception | Mitnick
+The Art of Intrusion | Mitnick | El arte de la intrusión
+Ghost in the Wires | Mitnick | Un fantasma en el sistema
+The Cuckoo's Egg | Stoll
+Countdown to Zero Day | Zetter
+Sandworm | Greenberg
+The Code Book | Singh | Los códigos secretos
+Practical Malware Analysis | Sikorski
+Black Hat Python | Seitz
+Web Security for Developers | McDonald
+Alice and Bob Learn Application Security | Janca
+
+# Artificial intelligence
+Artificial Intelligence: A Modern Approach | Russell | Inteligencia artificial: un enfoque moderno
+Deep Learning | Goodfellow
+Deep Learning with Python | Chollet | Deep learning con Python
+Hands-On Machine Learning with Scikit-Learn and TensorFlow | Géron | Aprende machine learning con Scikit-Learn, Keras y TensorFlow
+Pattern Recognition and Machine Learning | Bishop
+The Elements of Statistical Learning | Hastie
+An Introduction to Statistical Learning | James
+Machine Learning | Mitchell
+The Hundred-Page Machine Learning Book | Burkov
+Machine Learning Engineering | Burkov
+Designing Machine Learning Systems | Huyen
+AI Engineering | Huyen
+Building Machine Learning Powered Applications | Ameisen
+Natural Language Processing with Transformers | Tunstall
+Hands-On Large Language Models | Alammar
+Build a Large Language Model (From Scratch) | Raschka
+Python Machine Learning | Raschka | Python machine learning
+Reinforcement Learning | Sutton
+Neural Networks and Deep Learning | Aggarwal
+Grokking Deep Learning | Trask
+Python for Data Analysis | McKinney | Python para análisis de datos
+Python Data Science Handbook | VanderPlas
+Data Science from Scratch | Grus | Ciencia de datos desde cero
+Data Science for Business | Provost
+Practical Statistics for Data Scientists | Bruce | Estadística práctica para ciencia de datos con R y Python
+Mathematics for Machine Learning | Deisenroth
+Life 3.0 | Tegmark | Vida 3.0
+Superintelligence | Bostrom | Superinteligencia
+Human Compatible | Russell
+Co-Intelligence | Mollick | Cointeligencia
+The Master Algorithm | Domingos
+The Coming Wave | Suleyman | La ola que viene
+Weapons of Math Destruction | O'Neil | Armas de destrucción matemática
+Prediction Machines | Agrawal | Máquinas predictivas
+
+# History and culture
+Hackers: Heroes of the Computer Revolution | Levy
+The Soul of a New Machine | Kidder
+Hackers & Painters | Graham
+The Cathedral & the Bazaar | Raymond | La catedral y el bazar
+Just for Fun | Torvalds
+The Innovators | Isaacson | Los innovadores
+Steve Jobs | Isaacson | Steve Jobs
+Masters of Doom | Kushner
+Dreaming in Code | Rosenberg
+Where Wizards Stay Up Late | Hafner
+Soul in the Machine | Kidder
+Founders at Work | Livingston
+Zero to One | Thiel | De cero a uno
+The Everything Store | Stone
+Creativity, Inc. | Catmull | Creatividad, S.A.
+Deep Work | Newport | Céntrate
+Atomic Habits | Clear | Hábitos atómicos
+Peak | Ericsson
+Thinking in Systems | Meadows | Pensar en sistemas
+The Design of Everyday Life | Shove
+Blood, Sweat, and Pixels | Schreier | Sangre, sudor y píxeles
+Program or Be Programmed | Rushkoff
+Chip War | Miller | La guerra de los chips
+The Idea Factory | Gertner
+Code: And Other Laws of Cyberspace | Lessig | El código y otras leyes del ciberespacio

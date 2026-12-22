@@ -4,4 +4,4 @@ spring:
     activate:
       on-profile: demo
   flyway:
-    locations: classpath:db/migration,classpath:db/demo
+    locations: classpath:db/migration,classpath:db/catalog,classpath:db/demo

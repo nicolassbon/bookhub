@@ -391,8 +391,8 @@ Provide canonical book metadata and discovery capabilities.
 Lead rule: **Catalog owns the canonical Book ID; ephemeral external IDs exist only at the catalog public edge for discovery/JIT import.**
 
 - **Canonical ID**: UUID generated/owned by catalog-service and persisted across services.
-- **Ephemeral external ID**: `ext:ol:{sourceReference}` style identifier used only for provider-backed results that are not yet normalized.
-- **Where ephemeral IDs are allowed**: `GET /api/v1/books` results and `GET /api/v1/books/{id}` input.
+- **Ephemeral external ID**: `ext:ol:{sourceReference}` style identifier for a Provider book that may not be stored yet.
+- **Where ephemeral IDs are allowed**: `GET /api/v1/books/{id}` input only. Searches store what they import, so they always return canonical IDs.
 - **Where canonical IDs are required**: internal catalog APIs and all cross-service persistence references (for example, library-service `bookId`).
 
 ## API surface
@@ -401,14 +401,16 @@ Lead rule: **Catalog owns the canonical Book ID; ephemeral external IDs exist on
 
 #### `GET /api/v1/books?q={term}`
 
-Searches books concurrently in local catalog storage and the configured Provider.
+Searches the local catalog and asks the configured Provider only when the catalog has no match.
 
 Notes:
-- `q` is required (`@NotBlank`).
-- Local books return canonical UUID IDs.
-- Non-persisted external books return ephemeral IDs with format `ext:ol:{sourceReference}`.
-- If local and external results match by `sourceReference`/ISBN-13, local result takes precedence.
-- Search results expose canonical Books when already normalized and transient provider-backed results when they are not yet persisted.
+- `q` is required, from 2 to 200 characters. A missing `q` returns `400 INVALID_PARAMETER`.
+- A book matches when its title, original title, author, and ISBN together contain every word of `q`. Case, accents, and punctuation are ignored.
+- Exact titles come first, then titles that start with `q`, then books that contain it as a phrase. Within each group the most read books come first.
+- `title` is the Spanish title when the curated catalog has one. The original title is searchable but not returned.
+- When the catalog has no match, up to 20 Provider results are stored with canonical UUID IDs. The response has the ones that match `q`, or all of them when none does. The same search does not ask the Provider again.
+- If the Provider fails or takes too long, or its results cannot be stored, the result is an empty list, and the next search asks again.
+- `limit` accepts 1 to 100 (default 20) and `offset` starts at 0.
 
 **Response — 200 OK**
 
@@ -419,12 +421,6 @@ Notes:
     "title": "The Hobbit",
     "authorName": "J.R.R. Tolkien",
     "coverUrl": "https://covers.openlibrary.org/b/id/111-L.jpg"
-  },
-  {
-    "id": "ext:ol:OL999W",
-    "title": "Unfinished Tales",
-    "authorName": "J.R.R. Tolkien",
-    "coverUrl": "https://covers.openlibrary.org/b/id/222-L.jpg"
   }
 ]
 ```

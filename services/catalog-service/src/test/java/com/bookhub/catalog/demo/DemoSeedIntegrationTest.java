@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.bookhub.catalog.support.TestRsaKeys;
+import java.util.List;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,8 +46,8 @@ class DemoSeedIntegrationTest {
   @Autowired private JdbcTemplate jdbcTemplate;
 
   @Test
-  void shouldSeedThirtyBooksServedByThePublicApi() throws Exception {
-    assertThat(countBooks()).isEqualTo(30);
+  void shouldServeDemoBooksWithTheirFixedIds() throws Exception {
+    assertThat(countBooks("id::text LIKE 'b0000000-0000-4000-8000-%'")).isEqualTo(30);
 
     mockMvc
         .perform(get("/api/v1/books/b0000000-0000-4000-8000-000000000015"))
@@ -57,13 +58,32 @@ class DemoSeedIntegrationTest {
   }
 
   @Test
-  void shouldNotDuplicateSeedWhenMigratingAgain() {
-    flyway.migrate();
+  void shouldLoadTheCuratedCatalogWithSpanishAndOriginalTitles() throws Exception {
+    assertThat(countBooks("true")).isGreaterThan(5000);
 
-    assertThat(countBooks()).isEqualTo(30);
+    for (final String query : List.of("codigo limpio", "clean code")) {
+      mockMvc
+          .perform(get("/api/v1/books").queryParam("q", query))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$[0].id").value("b0000000-0000-4000-8000-000000000001"))
+          .andExpect(jsonPath("$[0].title").value("Código limpio"));
+    }
   }
 
-  private Integer countBooks() {
-    return jdbcTemplate.queryForObject("SELECT count(*) FROM books", Integer.class);
+  @Test
+  void shouldKeepIdsAndNotDuplicateBooksWhenMigratingAgain() {
+    final Integer booksBefore = countBooks("true");
+    jdbcTemplate.update(
+        "DELETE FROM flyway_schema_history WHERE script = 'R__curated_catalog.sql'");
+
+    flyway.migrate();
+
+    assertThat(countBooks("true")).isEqualTo(booksBefore);
+    assertThat(countBooks("id::text LIKE 'b0000000-0000-4000-8000-%'")).isEqualTo(30);
+  }
+
+  private Integer countBooks(final String condition) {
+    return jdbcTemplate.queryForObject(
+        "SELECT count(*) FROM books WHERE " + condition, Integer.class);
   }
 }
