@@ -7,6 +7,7 @@ User library service for BookHub.
 - add books to a user's library
 - retrieve a user's library and owned entries
 - retrieve a single owned library entry
+- remove an owned library entry
 - update reading state
 - update reading progress
 - manage yearly reading goals
@@ -24,6 +25,7 @@ User library service for BookHub.
 - `GET /api/v1/library/me`
 - `GET /api/v1/library/me/books` — optional `state` and `finishedYear` filters
 - `GET /api/v1/library/books/{entryId}`
+- `DELETE /api/v1/library/books/{entryId}` — owner only
 - `PATCH /api/v1/library/books/{entryId}/state`
 - `PATCH /api/v1/library/books/{entryId}/progress`
 

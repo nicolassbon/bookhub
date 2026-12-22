@@ -22,4 +22,6 @@ public interface UserBookRepository {
   long countByUserId(UUID userId);
 
   long countByUserIdAndState(UUID userId, ReadingState state);
+
+  void deleteById(UUID id);
 }

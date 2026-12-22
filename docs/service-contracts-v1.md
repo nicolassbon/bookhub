@@ -537,7 +537,7 @@ Manage the user-facing reading lifecycle: user-book records, progress, goals, re
 
 ## Public responsibilities
 
-- Add Catalog Books to a personal library as UserBooks
+- Add Catalog Books to a personal library as UserBooks, and remove them
 - Update reading state
 - Track reading progress
 - Manage yearly reading goals
@@ -604,6 +604,20 @@ Returns the authenticated user's library entries. Both filters are optional and 
 Returns a single UserBook owned by the authenticated user.
 
 The response MUST use the persisted book snapshot (`title`, `coverUrl`, `pageCount`) to keep reads stable even when Catalog metadata changes later.
+
+#### `DELETE /api/v1/library/books/{entryId}`
+
+Permanently removes a UserBook owned by the authenticated user.
+
+- Reviews are kept: a Review belongs to the user and the Catalog Book, not to the Library Entry.
+- Yearly Goal progress is not reverted: it records completions that already happened.
+- The same Catalog Book can be added again later as a new entry. Known limitation: finishing that new entry counts again towards the Yearly Goal, even within the same year.
+
+**Response — 204 No Content**
+
+**Error — 403 Forbidden (`LIBRARY_ENTRY_OWNERSHIP`)**: the entry belongs to another user.
+
+**Error — 404 Not Found (`LIBRARY_ENTRY_NOT_FOUND`)**: the entry does not exist or was already deleted.
 
 #### `PATCH /api/v1/library/books/{entryId}/state`
 
@@ -754,6 +768,7 @@ V1 does not require library-service to act as a shared upstream service for core
 - Re-reading is a valid lifecycle scenario for a UserBook.
 - A review must belong to exactly one user and exactly one Catalog Book.
 - A user may have at most one review per Catalog Book in V1.
+- A user can only delete their own Library Entries.
 - A user can only edit their own review.
 - A user may have at most one Yearly Goal per calendar year.
 - Yearly Goal progress is measured only by completed UserBooks in that calendar year.

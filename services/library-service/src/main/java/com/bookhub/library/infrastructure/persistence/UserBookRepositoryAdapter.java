@@ -74,4 +74,9 @@ public class UserBookRepositoryAdapter implements UserBookRepository {
   public long countByUserIdAndState(final UUID userId, final ReadingState state) {
     return jpaUserBookRepository.countByUserIdAndState(userId, state);
   }
+
+  @Override
+  public void deleteById(final UUID id) {
+    jpaUserBookRepository.deleteById(id);
+  }
 }

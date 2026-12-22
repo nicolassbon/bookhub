@@ -1,6 +1,8 @@
 package com.bookhub.library.web.library;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -27,6 +29,36 @@ class LibraryEntryManagementIntegrationTest extends PostgreSqlIntegrationTest {
 
   @Autowired private MockMvc mockMvc;
   @Autowired private UserBookRepository userBookRepository;
+
+  @Test
+  void ownerDeletesEntryAndItDisappearsFromTheLibrary() throws Exception {
+    final UserBook deleted = save(OWNER_ID, "Dune", ReadingState.READING, null);
+    final UserBook kept = save(OWNER_ID, "Neuromancer", ReadingState.READING, null);
+
+    mockMvc
+        .perform(delete("/api/v1/library/books/{id}", deleted.getId()).with(userJwt(OWNER_ID)))
+        .andExpect(status().isNoContent());
+
+    assertThat(userBookRepository.findById(deleted.getId())).isEmpty();
+    assertThat(userBookRepository.findById(kept.getId())).isPresent();
+
+    mockMvc
+        .perform(delete("/api/v1/library/books/{id}", deleted.getId()).with(userJwt(OWNER_ID)))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value("LIBRARY_ENTRY_NOT_FOUND"));
+  }
+
+  @Test
+  void anotherUserCannotDeleteTheEntry() throws Exception {
+    final UserBook entry = save(OWNER_ID, "Dune", ReadingState.READING, null);
+
+    mockMvc
+        .perform(delete("/api/v1/library/books/{id}", entry.getId()).with(userJwt(OTHER_USER_ID)))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("LIBRARY_ENTRY_OWNERSHIP"));
+
+    assertThat(userBookRepository.findById(entry.getId())).isPresent();
+  }
 
   @Test
   void finishedYearSelectsEntriesFinishedWithinTheUtcCalendarYear() throws Exception {

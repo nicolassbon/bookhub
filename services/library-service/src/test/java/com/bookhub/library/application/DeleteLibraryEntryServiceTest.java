@@ -1,0 +1,71 @@
+package com.bookhub.library.application;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import com.bookhub.library.application.error.LibraryEntryNotFoundException;
+import com.bookhub.library.application.error.LibraryEntryOwnershipException;
+import com.bookhub.library.domain.BookSnapshot;
+import com.bookhub.library.domain.ReadingState;
+import com.bookhub.library.domain.UserBook;
+import com.bookhub.library.domain.UserBookRepository;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+@ExtendWith(MockitoExtension.class)
+class DeleteLibraryEntryServiceTest {
+
+  private static final UUID OWNER_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+  private static final UUID OTHER_USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000009");
+  private static final UUID ENTRY_ID = UUID.fromString("00000000-0000-0000-0000-000000000002");
+  private static final UUID BOOK_ID = UUID.fromString("00000000-0000-0000-0000-000000000003");
+
+  @Mock private UserBookRepository userBookRepository;
+
+  @InjectMocks private DeleteLibraryEntryService service;
+
+  @Test
+  void shouldDeleteEntryOwnedByUser() {
+    when(userBookRepository.findById(ENTRY_ID)).thenReturn(Optional.of(ownedEntry()));
+
+    service.execute(OWNER_ID, ENTRY_ID);
+
+    verify(userBookRepository).deleteById(ENTRY_ID);
+  }
+
+  @Test
+  void shouldRejectDeletionByAnotherUser() {
+    when(userBookRepository.findById(ENTRY_ID)).thenReturn(Optional.of(ownedEntry()));
+
+    assertThatThrownBy(() -> service.execute(OTHER_USER_ID, ENTRY_ID))
+        .isInstanceOf(LibraryEntryOwnershipException.class);
+
+    verify(userBookRepository, never()).deleteById(any());
+  }
+
+  @Test
+  void shouldFailWhenEntryDoesNotExist() {
+    when(userBookRepository.findById(ENTRY_ID)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(() -> service.execute(OWNER_ID, ENTRY_ID))
+        .isInstanceOf(LibraryEntryNotFoundException.class);
+
+    verify(userBookRepository, never()).deleteById(any());
+  }
+
+  private UserBook ownedEntry() {
+    final UserBook entry =
+        UserBook.create(
+            OWNER_ID, BOOK_ID, ReadingState.READING, new BookSnapshot("Dune", null, 604));
+    entry.setId(ENTRY_ID);
+    return entry;
+  }
+}

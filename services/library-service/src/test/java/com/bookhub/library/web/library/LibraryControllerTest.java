@@ -2,16 +2,21 @@ package com.bookhub.library.web.library;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.bookhub.library.application.AddBookToLibraryService;
+import com.bookhub.library.application.DeleteLibraryEntryService;
 import com.bookhub.library.application.GetUserLibraryService;
 import com.bookhub.library.application.UpdateReadingProgressService;
 import com.bookhub.library.application.UpdateReadingStateService;
@@ -50,6 +55,7 @@ class LibraryControllerTest {
   @MockitoBean private GetUserLibraryService getUserLibraryService;
   @MockitoBean private UpdateReadingStateService updateReadingStateService;
   @MockitoBean private UpdateReadingProgressService updateReadingProgressService;
+  @MockitoBean private DeleteLibraryEntryService deleteLibraryEntryService;
   @MockitoBean private JwtDecoder jwtDecoder;
 
   private static final UUID USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
@@ -520,6 +526,54 @@ class LibraryControllerTest {
               get("/api/v1/library/me/books").param("finishedYear", "abc").with(authenticatedJwt()))
           .andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"));
+    }
+  }
+
+  @Nested
+  @DisplayName("DELETE /api/v1/library/books/{entryId}")
+  class DeleteBook {
+
+    @Test
+    void shouldReturn204WhenEntryIsDeleted() throws Exception {
+      mockMvc
+          .perform(delete("/api/v1/library/books/{entryId}", ENTRY_ID).with(authenticatedJwt()))
+          .andExpect(status().isNoContent())
+          .andExpect(content().string(""));
+
+      verify(deleteLibraryEntryService).execute(USER_ID, ENTRY_ID);
+    }
+
+    @Test
+    void shouldReturn404WhenEntryNotFound() throws Exception {
+      doThrow(new LibraryEntryNotFoundException("Not found"))
+          .when(deleteLibraryEntryService)
+          .execute(USER_ID, ENTRY_ID);
+
+      mockMvc
+          .perform(delete("/api/v1/library/books/{entryId}", ENTRY_ID).with(authenticatedJwt()))
+          .andExpect(status().isNotFound())
+          .andExpect(jsonPath("$.code").value("LIBRARY_ENTRY_NOT_FOUND"));
+    }
+
+    @Test
+    void shouldReturn403WhenNotOwner() throws Exception {
+      doThrow(new LibraryEntryOwnershipException("Not owner"))
+          .when(deleteLibraryEntryService)
+          .execute(USER_ID, ENTRY_ID);
+
+      mockMvc
+          .perform(delete("/api/v1/library/books/{entryId}", ENTRY_ID).with(authenticatedJwt()))
+          .andExpect(status().isForbidden())
+          .andExpect(jsonPath("$.code").value("LIBRARY_ENTRY_OWNERSHIP"));
+    }
+
+    @Test
+    void shouldReturn401WithoutToken() throws Exception {
+      mockMvc
+          .perform(delete("/api/v1/library/books/{entryId}", ENTRY_ID))
+          .andExpect(status().isUnauthorized());
+
+      verifyNoInteractions(deleteLibraryEntryService);
     }
   }
 }
