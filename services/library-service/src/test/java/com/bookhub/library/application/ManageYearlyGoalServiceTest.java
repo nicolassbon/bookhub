@@ -33,7 +33,8 @@ class ManageYearlyGoalServiceTest {
 
     @Test
     void shouldCreateNewGoal() {
-      when(yearlyGoalRepository.findByUserIdAndYear(USER_ID, 2026)).thenReturn(Optional.empty());
+      when(yearlyGoalRepository.findByUserIdAndYearForUpdate(USER_ID, 2026))
+          .thenReturn(Optional.empty());
       when(yearlyGoalRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
       when(yearlyGoalProgressService.countFinishedBooks(USER_ID, 2026)).thenReturn(3);
@@ -58,7 +59,7 @@ class ManageYearlyGoalServiceTest {
     @Test
     void shouldUpdateTargetOnExistingGoal() {
       final YearlyGoal existing = YearlyGoal.create(USER_ID, 2026, 12);
-      when(yearlyGoalRepository.findByUserIdAndYear(USER_ID, 2026))
+      when(yearlyGoalRepository.findByUserIdAndYearForUpdate(USER_ID, 2026))
           .thenReturn(Optional.of(existing));
       when(yearlyGoalRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
@@ -71,7 +72,7 @@ class ManageYearlyGoalServiceTest {
     @Test
     void shouldNotCreateDuplicate() {
       final YearlyGoal existing = YearlyGoal.create(USER_ID, 2026, 12);
-      when(yearlyGoalRepository.findByUserIdAndYear(USER_ID, 2026))
+      when(yearlyGoalRepository.findByUserIdAndYearForUpdate(USER_ID, 2026))
           .thenReturn(Optional.of(existing));
       when(yearlyGoalRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 

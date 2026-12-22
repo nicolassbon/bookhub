@@ -717,7 +717,7 @@ Returns the current user's yearly goal and progress.
 
 Goal progress is measured only by completed `UserBook` records within the requested calendar year. Repeated completion of the same `Catalog Book` only counts again when it happens in a different calendar year.
 
-Progress is the number of UserBooks whose latest `finishedAt` falls within that UTC calendar year. It is recalculated when a book is finished, when a finished entry is deleted, and when the goal is created, and it can exceed `targetBooks`.
+Progress is the number of UserBooks whose latest `finishedAt` falls within that UTC calendar year. It is recalculated when a book is finished, when a finished entry is deleted, and when the goal is created or its target changes. It can exceed `targetBooks`.
 
 A UserBook keeps only its latest `finishedAt`. When a book is finished again in a later year, the earlier year keeps its stored count until that year is recalculated.
 

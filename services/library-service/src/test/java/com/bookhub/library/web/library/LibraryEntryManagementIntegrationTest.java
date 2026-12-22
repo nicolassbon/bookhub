@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.bookhub.library.domain.BookSnapshot;
 import com.bookhub.library.domain.ReadingState;
+import com.bookhub.library.domain.Review;
+import com.bookhub.library.domain.ReviewRepository;
 import com.bookhub.library.domain.UserBook;
 import com.bookhub.library.domain.UserBookRepository;
 import com.bookhub.library.support.PostgreSqlIntegrationTest;
@@ -29,6 +31,7 @@ class LibraryEntryManagementIntegrationTest extends PostgreSqlIntegrationTest {
 
   @Autowired private MockMvc mockMvc;
   @Autowired private UserBookRepository userBookRepository;
+  @Autowired private ReviewRepository reviewRepository;
 
   @Test
   void ownerDeletesEntryAndItDisappearsFromTheLibrary() throws Exception {
@@ -46,6 +49,21 @@ class LibraryEntryManagementIntegrationTest extends PostgreSqlIntegrationTest {
         .perform(delete("/api/v1/library/books/{id}", deleted.getId()).with(userJwt(OWNER_ID)))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("LIBRARY_ENTRY_NOT_FOUND"));
+  }
+
+  @Test
+  void deletingAnEntryKeepsTheReviewOfThatBook() throws Exception {
+    final UserBook entry = save(OWNER_ID, "Dune", ReadingState.READ, "2025-03-01T00:00:00Z");
+    reviewRepository.save(Review.create(OWNER_ID, entry.getBookId(), 5, "Worth every page."));
+
+    mockMvc
+        .perform(delete("/api/v1/library/books/{id}", entry.getId()).with(userJwt(OWNER_ID)))
+        .andExpect(status().isNoContent());
+
+    mockMvc
+        .perform(get("/api/v1/books/{bookId}/reviews", entry.getBookId()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(1));
   }
 
   @Test

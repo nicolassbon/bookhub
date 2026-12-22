@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.bookhub.library.application.DeleteLibraryEntryService;
 import com.bookhub.library.domain.GoalStatus;
 import com.bookhub.library.infrastructure.client.CatalogBook;
 import com.bookhub.library.infrastructure.client.CatalogServiceClient;
@@ -21,6 +22,8 @@ import java.time.Year;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +33,7 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @AutoConfigureMockMvc
 class GoalProgressIntegrationTest extends PostgreSqlIntegrationTest {
@@ -37,9 +41,13 @@ class GoalProgressIntegrationTest extends PostgreSqlIntegrationTest {
   @Autowired private MockMvc mockMvc;
   @Autowired private JpaYearlyGoalRepository jpaYearlyGoalRepository;
 
+  @Autowired private DeleteLibraryEntryService deleteLibraryEntryService;
+  @Autowired private TransactionTemplate transactionTemplate;
+
   @MockitoBean private CatalogServiceClient catalogServiceClient;
 
   private static final int CURRENT_YEAR = Year.now(ZoneOffset.UTC).getValue();
+  private static final long OVERLAP_MILLIS = 1_000;
   private static final UUID USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000010");
   private static final UUID BOOK_ID = UUID.fromString("00000000-0000-0000-0000-000000000020");
   private static final UUID OTHER_BOOK_ID = UUID.fromString("00000000-0000-0000-0000-000000000021");
@@ -196,6 +204,46 @@ class GoalProgressIntegrationTest extends PostgreSqlIntegrationTest {
     finishBook(userId, BOOK_ID);
 
     putGoal(userId, 5, 1);
+  }
+
+  @Test
+  @DisplayName("Changing the target recounts the finished books")
+  void changingTheTargetRecountsFinishedBooks() throws Exception {
+    final UUID userId = UUID.randomUUID();
+    putGoal(userId, 5, 0);
+    finishBook(userId, BOOK_ID);
+    final YearlyGoalEntity stale = goalOf(userId);
+    stale.setCompletedBooks(0);
+    jpaYearlyGoalRepository.save(stale);
+
+    putGoal(userId, 10, 1);
+  }
+
+  @Test
+  @DisplayName("Overlapping deletions leave the right count")
+  void overlappingDeletionsLeaveTheRightCount() throws Exception {
+    final UUID userId = UUID.randomUUID();
+    putGoal(userId, 5, 0);
+    final UUID firstEntry = UUID.fromString(finishBook(userId, BOOK_ID));
+    final UUID secondEntry = UUID.fromString(finishBook(userId, OTHER_BOOK_ID));
+
+    final CompletableFuture<Void> second =
+        transactionTemplate.execute(
+            status -> {
+              deleteLibraryEntryService.execute(userId, firstEntry);
+              final CompletableFuture<Void> overlapping =
+                  CompletableFuture.runAsync(
+                      () -> deleteLibraryEntryService.execute(userId, secondEntry));
+              // Without serialization it finishes here, before the first deletion is committed.
+              overlapping
+                  .copy()
+                  .completeOnTimeout(null, OVERLAP_MILLIS, TimeUnit.MILLISECONDS)
+                  .join();
+              return overlapping;
+            });
+    second.get(10, TimeUnit.SECONDS);
+
+    expectCompletedBooks(userId, 0);
   }
 
   private void putGoal(final UUID userId, final int targetBooks, final int expectedCompleted)

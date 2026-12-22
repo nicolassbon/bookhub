@@ -10,6 +10,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -23,9 +24,11 @@ public class YearlyGoalProgressService {
    * Recounts the goal of the year in which a book was finished. Call it after storing or removing
    * that completion.
    */
+  @Transactional
   public Optional<YearlyGoal> recalculate(final UUID userId, final Instant finishedAt) {
     final int year = UtcYear.of(finishedAt);
-    final Optional<YearlyGoal> goal = yearlyGoalRepository.findByUserIdAndYear(userId, year);
+    final Optional<YearlyGoal> goal =
+        yearlyGoalRepository.findByUserIdAndYearForUpdate(userId, year);
     goal.ifPresent(
         g -> {
           g.recordCompletedBooks(countFinishedBooks(userId, year));

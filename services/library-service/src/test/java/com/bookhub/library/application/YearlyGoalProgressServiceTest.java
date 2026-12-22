@@ -31,7 +31,8 @@ class YearlyGoalProgressServiceTest {
   @Test
   void shouldRecountTheUtcYearInWhichTheBookWasFinished() {
     final YearlyGoal goal = YearlyGoal.create(USER_ID, 2026, 12);
-    when(yearlyGoalRepository.findByUserIdAndYear(USER_ID, 2026)).thenReturn(Optional.of(goal));
+    when(yearlyGoalRepository.findByUserIdAndYearForUpdate(USER_ID, 2026))
+        .thenReturn(Optional.of(goal));
     when(userBookRepository.countByUserIdAndFinishedBetween(
             USER_ID, Instant.parse("2026-01-01T00:00:00Z"), Instant.parse("2027-01-01T00:00:00Z")))
         .thenReturn(3L);
@@ -46,7 +47,8 @@ class YearlyGoalProgressServiceTest {
 
   @Test
   void shouldDoNothingWithoutAGoalForThatYear() {
-    when(yearlyGoalRepository.findByUserIdAndYear(USER_ID, 2025)).thenReturn(Optional.empty());
+    when(yearlyGoalRepository.findByUserIdAndYearForUpdate(USER_ID, 2025))
+        .thenReturn(Optional.empty());
 
     assertThat(service.recalculate(USER_ID, Instant.parse("2025-06-01T00:00:00Z"))).isEmpty();
 
