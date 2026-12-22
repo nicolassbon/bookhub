@@ -12,6 +12,10 @@ jwt:
 
 
 
+library:
+  files:
+    directory: target/test-book-files
+
 catalog:
   service:
     base-url: http://localhost:19999

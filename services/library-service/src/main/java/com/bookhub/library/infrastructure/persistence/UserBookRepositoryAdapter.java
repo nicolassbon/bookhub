@@ -35,6 +35,11 @@ public class UserBookRepositoryAdapter implements UserBookRepository {
   }
 
   @Override
+  public Optional<UserBook> findByIdForUpdate(final UUID id) {
+    return jpaUserBookRepository.findWithLockById(id).map(userBookEntityMapper::toDomain);
+  }
+
+  @Override
   public Optional<UserBook> findByUserIdAndBookId(final UUID userId, final UUID bookId) {
     return jpaUserBookRepository
         .findByUserIdAndBookId(userId, bookId)
