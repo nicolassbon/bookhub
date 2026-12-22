@@ -5,6 +5,9 @@ import com.bookhub.library.application.error.LibraryEntryOwnershipException;
 import com.bookhub.library.domain.ReadingState;
 import com.bookhub.library.domain.UserBook;
 import com.bookhub.library.domain.UserBookRepository;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class GetUserLibraryService {
+
+  private static final int MIN_FINISHED_YEAR = 1900;
+  private static final int MAX_FINISHED_YEAR = 9999;
 
   private final UserBookRepository userBookRepository;
 
@@ -25,6 +31,23 @@ public class GetUserLibraryService {
   @Transactional(readOnly = true)
   public List<UserBook> getLibraryEntriesByState(final UUID userId, final ReadingState state) {
     return userBookRepository.findByUserIdAndState(userId, state);
+  }
+
+  /** Entries last finished within the UTC calendar year; a null {@code state} means any state. */
+  @Transactional(readOnly = true)
+  public List<UserBook> getLibraryEntriesByFinishedYear(
+      final UUID userId, final int finishedYear, final ReadingState state) {
+    if (finishedYear < MIN_FINISHED_YEAR || finishedYear > MAX_FINISHED_YEAR) {
+      throw new IllegalArgumentException(
+          "finishedYear must be between " + MIN_FINISHED_YEAR + " and " + MAX_FINISHED_YEAR);
+    }
+
+    return userBookRepository
+        .findByUserIdAndFinishedBetween(
+            userId, startOfYear(finishedYear), startOfYear(finishedYear + 1))
+        .stream()
+        .filter(entry -> state == null || entry.getState() == state)
+        .toList();
   }
 
   @Transactional(readOnly = true)
@@ -50,6 +73,10 @@ public class GetUserLibraryService {
     final long reading = userBookRepository.countByUserIdAndState(userId, ReadingState.READING);
     final long read = userBookRepository.countByUserIdAndState(userId, ReadingState.READ);
     return new LibrarySummary(total, wantToRead, reading, read);
+  }
+
+  private static Instant startOfYear(final int year) {
+    return LocalDate.of(year, 1, 1).atStartOfDay(ZoneOffset.UTC).toInstant();
   }
 
   public record LibrarySummary(long total, long wantToRead, long reading, long read) {}

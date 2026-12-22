@@ -1,5 +1,6 @@
 package com.bookhub.library.domain;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,6 +16,8 @@ public interface UserBookRepository {
   List<UserBook> findByUserId(UUID userId);
 
   List<UserBook> findByUserIdAndState(UUID userId, ReadingState state);
+
+  List<UserBook> findByUserIdAndFinishedBetween(UUID userId, Instant from, Instant toExclusive);
 
   long countByUserId(UUID userId);
 

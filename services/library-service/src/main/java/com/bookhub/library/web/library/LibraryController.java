@@ -56,10 +56,13 @@ public class LibraryController {
   @GetMapping("/me/books")
   public ResponseEntity<List<LibraryEntryResponse>> getLibraryBooks(
       @AuthenticationPrincipal final Jwt jwt,
-      @RequestParam(required = false) final ReadingState state) {
+      @RequestParam(required = false) final ReadingState state,
+      @RequestParam(required = false) final Integer finishedYear) {
     final UUID userId = UUID.fromString(jwt.getSubject());
     final List<UserBook> entries;
-    if (state != null) {
+    if (finishedYear != null) {
+      entries = getUserLibraryService.getLibraryEntriesByFinishedYear(userId, finishedYear, state);
+    } else if (state != null) {
       entries = getUserLibraryService.getLibraryEntriesByState(userId, state);
     } else {
       entries = getUserLibraryService.getLibraryEntries(userId);

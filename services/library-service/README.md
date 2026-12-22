@@ -22,7 +22,7 @@ User library service for BookHub.
 
 - `POST /api/v1/library/books`
 - `GET /api/v1/library/me`
-- `GET /api/v1/library/me/books`
+- `GET /api/v1/library/me/books` — optional `state` and `finishedYear` filters
 - `GET /api/v1/library/books/{entryId}`
 - `PATCH /api/v1/library/books/{entryId}/state`
 - `PATCH /api/v1/library/books/{entryId}/progress`

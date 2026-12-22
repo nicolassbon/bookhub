@@ -586,9 +586,18 @@ Adds a Catalog Book to the authenticated user's library as a new UserBook.
 
 Returns the authenticated user's library summary.
 
-#### `GET /api/v1/library/me/books?state={state}`
+#### `GET /api/v1/library/me/books?state={state}&finishedYear={year}`
 
-Returns library entries filtered by reading state.
+Returns the authenticated user's library entries. Both filters are optional and can be combined.
+
+- `state`: `WANT_TO_READ`, `READING`, or `READ`.
+- `finishedYear`: entries whose `finishedAt` falls within that UTC calendar year. Accepted range: `1900` to `9999`.
+- An entry that is being re-read keeps its last `finishedAt`, so it still matches `finishedYear`. Add `state=READ` to leave it out.
+
+**Error — 400 Bad Request**
+
+- `INVALID_PARAMETER` when `state` or `finishedYear` cannot be parsed.
+- `INVALID_ARGUMENT` when `finishedYear` is out of range.
 
 #### `GET /api/v1/library/books/{entryId}`
 

@@ -2,6 +2,7 @@ package com.bookhub.library.web.library;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -468,6 +469,57 @@ class LibraryControllerTest {
                       {"pagesRead": 100}
                       """))
           .andExpect(status().isUnauthorized());
+    }
+  }
+
+  @Nested
+  @DisplayName("GET /api/v1/library/me/books?finishedYear")
+  class GetBooksByFinishedYear {
+
+    @Test
+    void shouldFilterByFinishedYearOnly() throws Exception {
+      final UserBook userBook =
+          UserBook.create(
+              USER_ID, BOOK_ID, ReadingState.READING, new BookSnapshot("Clean Code", null, 464));
+      userBook.setId(ENTRY_ID);
+      when(getUserLibraryService.getLibraryEntriesByFinishedYear(USER_ID, 2025, null))
+          .thenReturn(List.of(userBook));
+
+      mockMvc
+          .perform(
+              get("/api/v1/library/me/books")
+                  .param("finishedYear", "2025")
+                  .with(authenticatedJwt()))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.length()").value(1))
+          .andExpect(jsonPath("$[0].entryId").value(ENTRY_ID.toString()));
+    }
+
+    @Test
+    void shouldCombineFinishedYearWithState() throws Exception {
+      when(getUserLibraryService.getLibraryEntriesByFinishedYear(USER_ID, 2025, ReadingState.READ))
+          .thenReturn(List.of());
+
+      mockMvc
+          .perform(
+              get("/api/v1/library/me/books")
+                  .param("finishedYear", "2025")
+                  .param("state", "READ")
+                  .with(authenticatedJwt()))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.length()").value(0));
+
+      verify(getUserLibraryService)
+          .getLibraryEntriesByFinishedYear(USER_ID, 2025, ReadingState.READ);
+    }
+
+    @Test
+    void shouldReturn400WhenFinishedYearIsNotANumber() throws Exception {
+      mockMvc
+          .perform(
+              get("/api/v1/library/me/books").param("finishedYear", "abc").with(authenticatedJwt()))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"));
     }
   }
 }

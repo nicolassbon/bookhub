@@ -3,6 +3,7 @@ package com.bookhub.library.infrastructure.persistence;
 import com.bookhub.library.domain.ReadingState;
 import com.bookhub.library.domain.UserBook;
 import com.bookhub.library.domain.UserBookRepository;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -50,6 +51,16 @@ public class UserBookRepositoryAdapter implements UserBookRepository {
   @Override
   public List<UserBook> findByUserIdAndState(final UUID userId, final ReadingState state) {
     return jpaUserBookRepository.findByUserIdAndState(userId, state).stream()
+        .map(userBookEntityMapper::toDomain)
+        .toList();
+  }
+
+  @Override
+  public List<UserBook> findByUserIdAndFinishedBetween(
+      final UUID userId, final Instant from, final Instant toExclusive) {
+    return jpaUserBookRepository
+        .findByUserIdAndFinishedAtGreaterThanEqualAndFinishedAtLessThan(userId, from, toExclusive)
+        .stream()
         .map(userBookEntityMapper::toDomain)
         .toList();
   }
