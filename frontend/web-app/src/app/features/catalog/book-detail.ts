@@ -1,10 +1,14 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { CatalogService } from '../../core/services/catalog.service';
 import { LibraryService } from '../../core/services/library.service';
 import { SessionStore } from '../../core/auth/session.store';
 import { BookDetail } from '../../core/api/contracts/catalog';
-import { ReadingState } from '../../core/api/contracts/library';
+import { LibraryEntryResponse, ReadingState } from '../../core/api/contracts/library';
+import { BookFileResponse } from '../../core/api/contracts/book-files';
+import { BookFilesService } from '../../core/services/book-files.service';
+import { BookFileActionsComponent } from '../library/book-file-actions';
 import { LoadingStateComponent } from '../shared/components/loading';
 import { ErrorStateComponent } from '../shared/components/error';
 import { normalizeHttpError } from '../../core/api/error-normalizer';
@@ -13,7 +17,7 @@ import { BookReviewsComponent } from '../reviews/book-reviews';
 @Component({
   selector: 'app-book-detail',
   standalone: true,
-  imports: [RouterLink, LoadingStateComponent, ErrorStateComponent, BookReviewsComponent],
+  imports: [RouterLink, LoadingStateComponent, ErrorStateComponent, BookReviewsComponent, BookFileActionsComponent],
   templateUrl: './book-detail.html',
   styleUrl: './book-detail.scss'
 })
@@ -24,6 +28,10 @@ export class BookDetailComponent implements OnInit {
   private readonly libraryService = inject(LibraryService);
   private readonly sessionStore = inject(SessionStore);
 
+  private readonly bookFilesService = inject(BookFilesService);
+
+  readonly libraryEntry = signal<LibraryEntryResponse | null>(null);
+  readonly bookFile = signal<BookFileResponse | null>(null);
   readonly book = signal<BookDetail | null>(null);
   readonly isLoading = signal(true);
   readonly isAdding = signal(false);
@@ -49,12 +57,26 @@ export class BookDetailComponent implements OnInit {
       next: b => {
         this.book.set(b);
         this.isLoading.set(false);
+        this.loadLibraryEntry(b.id);
       },
       error: err => {
         this.isLoading.set(false);
         const normalized = normalizeHttpError(err);
         this.errorMessage.set(normalized.message);
       }
+    });
+  }
+
+  private loadLibraryEntry(bookId: string) {
+    if (!this.sessionStore.isAuthenticated()) return;
+
+    forkJoin([this.libraryService.getUserBooks(), this.bookFilesService.getFiles()]).subscribe({
+      next: ([entries, files]) => {
+        const entry = entries.find(candidate => candidate.bookId === bookId) ?? null;
+        this.libraryEntry.set(entry);
+        this.bookFile.set(files.find(file => file.entryId === entry?.entryId) ?? null);
+      },
+      error: err => console.error('Could not load the library entry of the book', err)
     });
   }
 
@@ -71,8 +93,9 @@ export class BookDetailComponent implements OnInit {
     this.isSuccessMessage.set(null);
 
     this.libraryService.addBookToLibrary(currentBook.id, state).subscribe({
-      next: () => {
+      next: entry => {
         this.isAdding.set(false);
+        this.libraryEntry.set(entry);
         const stateName = state === 'READING' ? 'Leyendo' : state === 'READ' ? 'Leído' : 'Quiero Leer';
         this.isSuccessMessage.set(`Agregado a tu estantería "${stateName}" correctamente.`);
       },

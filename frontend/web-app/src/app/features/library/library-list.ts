@@ -1,4 +1,7 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
+import { BookFileResponse } from '../../core/api/contracts/book-files';
+import { BookFilesService } from '../../core/services/book-files.service';
+import { BookFileActionsComponent } from './book-file-actions';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LibraryService } from '../../core/services/library.service';
@@ -16,7 +19,8 @@ import { normalizeHttpError } from '../../core/api/error-normalizer';
     RouterLink, 
     LoadingStateComponent, 
     EmptyStateComponent, 
-    ErrorStateComponent
+    ErrorStateComponent,
+    BookFileActionsComponent
   ],
   templateUrl: './library-list.html',
   styleUrl: './library-list.scss'
@@ -24,6 +28,9 @@ import { normalizeHttpError } from '../../core/api/error-normalizer';
 export class LibraryListComponent implements OnInit {
   private readonly libraryService = inject(LibraryService);
 
+  private readonly bookFilesService = inject(BookFilesService);
+
+  readonly files = signal<ReadonlyMap<string, BookFileResponse>>(new Map());
   readonly userBooks = signal<LibraryEntryResponse[]>([]);
   readonly isLoading = signal(true);
   readonly errorMessage = signal<string | null>(null);
@@ -31,6 +38,7 @@ export class LibraryListComponent implements OnInit {
 
   ngOnInit() {
     this.loadLibrary();
+    this.loadFiles();
   }
 
   setFilter(filter: ReadingState | null) {
@@ -54,6 +62,26 @@ export class LibraryListComponent implements OnInit {
         const normalized = normalizeHttpError(err);
         this.errorMessage.set(normalized.message);
       }
+    });
+  }
+
+  setFile(entryId: string, file: BookFileResponse | null) {
+    this.files.update(current => {
+      const next = new Map(current);
+      if (file) {
+        next.set(entryId, file);
+      } else {
+        next.delete(entryId);
+      }
+      return next;
+    });
+  }
+
+  /** Kept apart from the library itself, which stays usable when the files cannot be listed. */
+  private loadFiles() {
+    this.bookFilesService.getFiles().subscribe({
+      next: files => this.files.set(new Map(files.map(file => [file.entryId, file]))),
+      error: err => console.error('Could not load the book files', err)
     });
   }
 

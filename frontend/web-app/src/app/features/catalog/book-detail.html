@@ -50,6 +50,13 @@
               ✅ Leído
             </button>
           </div>
+
+          @if (libraryEntry(); as entry) {
+            <app-book-file-actions
+              [entryId]="entry.entryId"
+              [file]="bookFile()"
+              (fileChange)="bookFile.set($event)" />
+          }
         </div>
       </div>
 

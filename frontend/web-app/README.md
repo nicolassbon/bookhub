@@ -17,15 +17,22 @@ This application follows the official **Angular 2025/2026 Style Guide**:
 - **Concise Naming:** Redundant suffixes like `.component` are omitted. Component files use `[name].ts`, `[name].html`, `[name].scss`, and `[name].spec.ts` (e.g., `login.ts`, `login.html`, `login.scss`, `login.spec.ts`).
 - **Standalone Components:** All components, pipes, and directives are standalone.
 - **Signal-based State:** Application state and session tokens use Angular Signals (`SessionStore`).
-- **Lazy Loading:** All feature routes (`/login`, `/register`, `/catalog`, `/catalog/books/:id`, `/library`, `/profile`, `/notifications`) are lazy-loaded via standalone `loadComponent()`.
+- **Lazy Loading:** All feature routes (`/login`, `/register`, `/catalog`, `/catalog/books/:id`, `/library`, `/library/:entryId/read`, `/profile`, `/notifications`) are lazy-loaded via standalone `loadComponent()`.
 
 ## Features
 
 - **Auth & Session Management:** Form validation, JWT in-memory store, single-flight refresh token interceptor, and route guards (`authGuard`, `guestGuard`).
 - **Catalog & Discovery:** Debounced search, pagination, book detail views, and community reviews.
 - **Reading Library:** Tabbed shelf filtering (`TODOS`, `WANT_TO_READ`, `READING`, `READ`), percentage progress indicators, and page progress updates.
+- **Book Reader:** EPUB and PDF upload per library entry, and a phone-first reader with table of contents, text or page size, light, sepia and dark themes, and resume. Each format has its own engine in `src/app/features/reader/engines` (foliate-js for EPUB, PDF.js for PDF), loaded on demand.
 - **Engagement & Profile:** Yearly reading goals widget, public & authenticated reviews submission, profile display name updates, and notifications center.
 - **Accessibility:** Keyboard skip link (`#main-content`), ARIA landmarks, status/alert live regions, and screen-reader utilities (`.sr-only`).
+
+## Reader Security
+
+An EPUB can contain scripts, and its pages are shown in frames that share the origin of the app. The Content Security Policy in `src/index.html` is what keeps those scripts from running, so do not relax `script-src` or allow `blob:` or inline scripts in it.
+
+foliate-js has no stable releases. It is pinned to a commit in `package.json`; after moving the pin, check both formats in a browser.
 
 ## Available Scripts
 
@@ -34,6 +41,6 @@ Run from `frontend/web-app`:
 ```bash
 pnpm install
 pnpm start     # Runs dev server with proxy to API Gateway at http://localhost:8080
-pnpm test      # Runs Vitest unit test suite (40/40 tests)
+pnpm test      # Runs Vitest unit test suite
 pnpm build     # Generates production CSR bundle in dist/web-app
 ```

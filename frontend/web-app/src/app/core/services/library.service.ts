@@ -29,6 +29,14 @@ export class LibraryService {
     return this.http.post<LibraryEntryResponse>(`${this.baseUrl}/books`, body);
   }
 
+  getEntry(entryId: string): Observable<LibraryEntryResponse> {
+    return this.http.get<LibraryEntryResponse>(`${this.baseUrl}/books/${entryId}`);
+  }
+
+  updateReadingState(entryId: string, state: ReadingState): Observable<LibraryEntryResponse> {
+    return this.http.patch<LibraryEntryResponse>(`${this.baseUrl}/books/${entryId}/state`, { state });
+  }
+
   updateReadingProgress(entryId: string, pagesRead: number): Observable<UpdateProgressResponse> {
     const body: UpdateProgressRequest = { pagesRead };
     return this.http.patch<UpdateProgressResponse>(`${this.baseUrl}/books/${entryId}/progress`, body);
