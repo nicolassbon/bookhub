@@ -27,6 +27,7 @@ The following files live outside `docs/`, but they are operational documentation
 
 - `README.md`
 - `infrastructure/docker/README.md`
+- `scripts/catalog/README.md`
 - `services/api-gateway/README.md`
 - `services/identity-service/README.md`
 - `services/catalog-service/README.md`
