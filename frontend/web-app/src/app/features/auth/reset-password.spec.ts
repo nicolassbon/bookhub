@@ -68,4 +68,20 @@ describe('ResetPasswordComponent', () => {
     expect(screen.getByRole('alert').textContent).toContain('incompleto');
     expect(screen.queryByLabelText('Contraseña Nueva')).toBeNull();
   });
+
+  it('should keep the form usable after a temporary failure', async () => {
+    const { fixture, fill, submit, httpMock } = await open({ token: 'abc' });
+    fill('newPassword1', 'newPassword1');
+    fireEvent.click(submit());
+    httpMock
+      .expectOne('/api/v1/auth/reset-password')
+      .flush({ code: 'INTERNAL_ERROR', message: 'Unexpected error' }, { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+
+    expect(screen.getByRole('alert').textContent).toContain('Unexpected error');
+    expect(submit().disabled).toBe(false);
+
+    fireEvent.click(submit());
+    expect(httpMock.expectOne('/api/v1/auth/reset-password').request.body.token).toBe('abc');
+  });
 });
