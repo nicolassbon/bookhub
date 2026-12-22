@@ -22,4 +22,4 @@ export function initializeAppAuth() {
   };
 }
 
-export const AUTH_INITIALIZER_PROVIDER = provideAppInitializer(initializeAppAuth());
+export const AUTH_INITIALIZER_PROVIDER = provideAppInitializer(() => initializeAppAuth()());
