@@ -30,6 +30,16 @@
   margin-bottom: 16px;
 }
 
+.alert.success {
+  background-color: var(--bh-color-success-light);
+  border: 1px solid var(--bh-color-success);
+  color: var(--bh-color-success);
+  padding: 10px 14px;
+  border-radius: var(--bh-radius-md);
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+}
+
 .form-group {
   display: flex;
   flex-direction: column;

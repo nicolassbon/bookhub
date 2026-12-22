@@ -17,6 +17,8 @@ export class LoginComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  readonly wasPasswordReset = this.route.snapshot.queryParams['reset'] === 'true';
+
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
