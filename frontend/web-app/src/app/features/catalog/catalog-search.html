@@ -20,7 +20,7 @@
   <app-error-state 
     title="Error al consultar el catálogo" 
     [message]="errorMessage()!" 
-    (retry)="loadBooks()">
+    (retry)="retry()">
   </app-error-state>
 } @else if (isQueryTooShort()) {
   <app-empty-state 

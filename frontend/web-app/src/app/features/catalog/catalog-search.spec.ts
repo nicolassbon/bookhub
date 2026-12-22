@@ -66,4 +66,31 @@ describe('CatalogSearchComponent', () => {
     httpMock.expectNone(r => r.url === '/api/v1/books');
     expect(screen.getByText('Seguí escribiendo')).toBeTruthy();
   });
+
+  it('should retry the page that failed and request it only once', async () => {
+    const { fixture } = await render(CatalogSearchComponent, {
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
+    });
+    const httpMock = TestBed.inject(HttpTestingController);
+    const book = (n: number) => ({ id: `b${n}`, title: `Libro ${n}`, authorName: 'Autora', coverUrl: null });
+    const isSearch = (r: { url: string }) => r.url === '/api/v1/books';
+
+    httpMock.expectOne(isSearch).flush(Array.from({ length: 12 }, (_, n) => book(n)));
+    fixture.componentInstance.loadMore();
+    fixture.componentInstance.loadMore();
+
+    const pending = httpMock.match(isSearch).filter(r => !r.cancelled);
+    expect(pending.length).toBe(1);
+    pending[0].flush(null, { status: 503, statusText: 'Service Unavailable' });
+    fixture.detectChanges();
+    fireEvent.click(screen.getByRole('button', { name: /reintentar/i }));
+
+    const retry = httpMock.expectOne(isSearch);
+    expect(retry.request.params.get('offset')).toBe('12');
+    retry.flush([book(12)]);
+    fixture.detectChanges();
+
+    expect(screen.getByText('Libro 0')).toBeTruthy();
+    expect(screen.getByText('Libro 12')).toBeTruthy();
+  });
 });

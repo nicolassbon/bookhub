@@ -1,7 +1,7 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 import { CATALOG_PAGE_SIZE, CatalogService, MIN_QUERY_LENGTH } from '../../core/services/catalog.service';
 import { BookSummary } from '../../core/api/contracts/catalog';
 import { LoadingStateComponent } from '../shared/components/loading';
@@ -25,6 +25,9 @@ import { normalizeHttpError } from '../../core/api/error-normalizer';
 export class CatalogSearchComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly catalogService = inject(CatalogService);
+
+  private pendingSearch?: Subscription;
+  private lastOffset = 0;
 
   readonly books = signal<BookSummary[]>([]);
   readonly isLoading = signal<boolean>(true);
@@ -50,6 +53,9 @@ export class CatalogSearchComponent implements OnInit {
   }
 
   loadBooks(offset = 0) {
+    // Only the latest request counts: a superseded one must not append or overwrite books.
+    this.pendingSearch?.unsubscribe();
+    this.lastOffset = offset;
     this.errorMessage.set(null);
 
     const query = (this.searchForm.get('query')?.value || '').trim();
@@ -61,7 +67,7 @@ export class CatalogSearchComponent implements OnInit {
 
     this.isLoading.set(true);
 
-    this.catalogService.searchBooks(query, CATALOG_PAGE_SIZE, offset).subscribe({
+    this.pendingSearch = this.catalogService.searchBooks(query, CATALOG_PAGE_SIZE, offset).subscribe({
       next: page => {
         this.isLoading.set(false);
         this.books.update(previous => (offset === 0 ? page : [...previous, ...page]));
@@ -74,6 +80,10 @@ export class CatalogSearchComponent implements OnInit {
         this.errorMessage.set(normalized.message);
       }
     });
+  }
+
+  retry() {
+    this.loadBooks(this.lastOffset);
   }
 
   loadMore() {
