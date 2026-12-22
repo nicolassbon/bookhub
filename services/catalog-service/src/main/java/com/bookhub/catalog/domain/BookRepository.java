@@ -8,6 +8,9 @@ public interface BookRepository {
 
   Book save(Book book);
 
+  /** Stores the books whose source reference is new and returns the stored version of all. */
+  List<Book> saveAllIfAbsent(List<Book> books);
+
   Optional<Book> findBySourceReference(String sourceReference);
 
   Optional<Book> findById(UUID id);

@@ -1,8 +1,13 @@
 package com.bookhub.catalog.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -11,7 +16,6 @@ import com.bookhub.catalog.domain.Book;
 import com.bookhub.catalog.domain.BookRepository;
 import com.bookhub.catalog.domain.SearchProvider;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
-import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -19,11 +23,14 @@ import java.util.concurrent.Executor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class SearchBooksServiceTest {
+
+  private static final int PROVIDER_LIMIT = 20;
 
   @Mock private BookRepository bookRepository;
 
@@ -37,83 +44,82 @@ class SearchBooksServiceTest {
     final Executor directExecutor = Runnable::run;
     meterRegistry = new SimpleMeterRegistry();
     searchBooksService =
-        new SearchBooksService(
-            bookRepository, searchProvider, Duration.ofMillis(100), directExecutor, meterRegistry);
+        new SearchBooksService(bookRepository, searchProvider, directExecutor, meterRegistry);
   }
 
   @Test
-  void shouldMergeLocalAndExternalResultsConcurrently() {
-    final Book localBook =
-        Book.builder()
-            .id(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"))
-            .title("The Hobbit")
-            .authorName("J.R.R. Tolkien")
-            .sourceReference("OL262758W")
-            .isbn13("9780261103344")
-            .build();
-
-    final BookSearchItem external =
-        new BookSearchItem(
-            "OL262758W", "The Hobbit", "J.R.R. Tolkien", "OL262758W", "9780261103344", null, null);
-
-    when(bookRepository.searchByQuery("hobbit", 20)).thenReturn(List.of(localBook));
-    when(searchProvider.searchAsync(eq("hobbit"), eq(20), any()))
-        .thenReturn(CompletableFuture.completedFuture(List.of(external)));
+  void shouldNotCallTheProviderWhenTheCatalogHasMatches() {
+    when(bookRepository.searchByQuery("hobbit", 20)).thenReturn(List.of(book("OL1W", "Hobbit")));
 
     final List<BookSearchItem> result = searchBooksService.search("hobbit", 20, 0);
 
-    assertThat(result).hasSize(1);
-    assertThat(result.getFirst().id()).isEqualTo("123e4567-e89b-12d3-a456-426614174000");
+    assertThat(result).extracting(BookSearchItem::sourceReference).containsExactly("OL1W");
+    verify(searchProvider, never()).searchAsync(any(), anyInt(), any());
   }
 
   @Test
-  void shouldFallbackToLocalResultsWhenExternalTimesOut() {
-    final Book localBook =
-        Book.builder()
-            .id(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"))
-            .title("The Hobbit")
-            .authorName("J.R.R. Tolkien")
-            .sourceReference("OL262758W")
-            .isbn13("9780261103344")
-            .build();
-
-    when(bookRepository.searchByQuery("hobbit", 20)).thenReturn(List.of(localBook));
-    when(searchProvider.searchAsync(eq("hobbit"), eq(20), any()))
-        .thenReturn(CompletableFuture.failedFuture(new RuntimeException("timeout")));
-
-    final List<BookSearchItem> result = searchBooksService.search("hobbit", 20, 0);
-
-    assertThat(result).hasSize(1);
-    assertThat(result.getFirst().id()).isEqualTo("123e4567-e89b-12d3-a456-426614174000");
-  }
-
-  @Test
-  void shouldExposeEphemeralIdForUnpersistedExternalBooks() {
-    final BookSearchItem external =
-        new BookSearchItem(
-            "OL82563W",
-            "The Silmarillion",
-            "J.R.R. Tolkien",
-            "OL82563W",
-            "9780261102736",
-            null,
-            null);
-
-    when(bookRepository.searchByQuery("silmarillion", 20)).thenReturn(List.of());
-    when(searchProvider.searchAsync(eq("silmarillion"), eq(20), any()))
-        .thenReturn(CompletableFuture.completedFuture(List.of(external)));
+  void shouldStoreProviderResultsAndReturnTheOnesThatMatchTheQuery() {
+    final Book match = book("OL1W", "The Silmarillion");
+    final Book unrelated = book("OL2W", "Unrelated");
+    when(bookRepository.searchByQuery("silmarillion", 20))
+        .thenReturn(List.of())
+        .thenReturn(List.of(match));
+    providerReturns("silmarillion", item("OL1W", "The Silmarillion"), item("OL2W", "Unrelated"));
+    when(bookRepository.saveAllIfAbsent(anyList())).thenReturn(List.of(match, unrelated));
 
     final List<BookSearchItem> result = searchBooksService.search("silmarillion", 20, 0);
 
     assertThat(result).hasSize(1);
-    assertThat(result.getFirst().id()).isEqualTo("ext:ol:OL82563W");
+    assertThat(result.getFirst().id()).isEqualTo(match.getId().toString());
+    assertThat(savedBooks())
+        .extracting(Book::getSourceReference, Book::getSource)
+        .containsExactly(tuple("OL1W", "OPEN_LIBRARY"), tuple("OL2W", "OPEN_LIBRARY"));
+  }
+
+  @Test
+  void shouldAskTheProviderOnlyOnceWhenItsResultsDoNotMatchTheQueryText() {
+    when(bookRepository.searchByQuery(any(), eq(20))).thenReturn(List.of());
+    providerReturns("codigo limpio", item("OL1W", "Clean Code"));
+    when(bookRepository.saveAllIfAbsent(anyList())).thenReturn(List.of(book("OL1W", "Clean Code")));
+
+    final List<BookSearchItem> first = searchBooksService.search("codigo limpio", 20, 0);
+    final List<BookSearchItem> second = searchBooksService.search(" Codigo Limpio ", 20, 0);
+
+    assertThat(first).extracting(BookSearchItem::title).containsExactly("Clean Code");
+    assertThat(second).isEqualTo(first);
+    verify(searchProvider, times(1)).searchAsync(any(), anyInt(), any());
+  }
+
+  @Test
+  void shouldRetryTheProviderAfterAFailure() {
+    when(bookRepository.searchByQuery("hobbit", 20)).thenReturn(List.of());
+    when(searchProvider.searchAsync(eq("hobbit"), eq(PROVIDER_LIMIT), any()))
+        .thenReturn(CompletableFuture.failedFuture(new RuntimeException("timeout")));
+
+    assertThat(searchBooksService.search("hobbit", 20, 0)).isEmpty();
+    assertThat(searchBooksService.search("hobbit", 20, 0)).isEmpty();
+
+    verify(searchProvider, times(2)).searchAsync(any(), anyInt(), any());
+    verify(bookRepository, never()).saveAllIfAbsent(anyList());
+  }
+
+  @Test
+  void shouldSkipProviderResultsThatCannotBeStored() {
+    when(bookRepository.searchByQuery("odd", 20)).thenReturn(List.of());
+    providerReturns(
+        "odd", item(null, "No reference"), item("OL1W", " "), item("OL2W", "x".repeat(300)));
+    when(bookRepository.saveAllIfAbsent(anyList())).thenReturn(List.of());
+
+    searchBooksService.search("odd", 20, 0);
+
+    assertThat(savedBooks()).extracting(Book::getSourceReference).containsExactly("OL2W");
+    assertThat(savedBooks().getFirst().getTitle()).hasSize(255);
   }
 
   @Test
   void shouldRecordSearchDurationMetrics() {
     when(bookRepository.searchByQuery("hobbit", 20)).thenReturn(List.of());
-    when(searchProvider.searchAsync(eq("hobbit"), eq(20), any()))
-        .thenReturn(CompletableFuture.completedFuture(List.of()));
+    providerReturns("hobbit");
 
     searchBooksService.search("hobbit", 20, 0);
 
@@ -124,35 +130,38 @@ class SearchBooksServiceTest {
 
   @Test
   void shouldUseCandidateLimitAndApplyOffsetLimitSlice() {
-    final Book localOne =
-        Book.builder()
-            .id(UUID.fromString("123e4567-e89b-12d3-a456-426614174010"))
-            .title("Book One")
-            .authorName("Author")
-            .sourceReference("OL001W")
-            .build();
-    final Book localTwo =
-        Book.builder()
-            .id(UUID.fromString("123e4567-e89b-12d3-a456-426614174011"))
-            .title("Book Two")
-            .authorName("Author")
-            .sourceReference("OL002W")
-            .build();
-    final BookSearchItem externalOne =
-        new BookSearchItem("ext:ol:OL003W", "Book Three", "Author", "OL003W", null, null, null);
-    final BookSearchItem externalTwo =
-        new BookSearchItem("ext:ol:OL004W", "Book Four", "Author", "OL004W", null, null, null);
-
-    when(bookRepository.searchByQuery("book", 4)).thenReturn(List.of(localOne, localTwo));
-    when(searchProvider.searchAsync(eq("book"), eq(4), any()))
-        .thenReturn(CompletableFuture.completedFuture(List.of(externalOne, externalTwo)));
+    when(bookRepository.searchByQuery("book", 4))
+        .thenReturn(
+            List.of(book("OL1W", "1"), book("OL2W", "2"), book("OL3W", "3"), book("OL4W", "4")));
 
     final List<BookSearchItem> result = searchBooksService.search("book", 2, 2);
 
-    assertThat(result).hasSize(2);
-    assertThat(result.getFirst().sourceReference()).isEqualTo("OL003W");
-    assertThat(result.get(1).sourceReference()).isEqualTo("OL004W");
-    verify(bookRepository).searchByQuery("book", 4);
-    verify(searchProvider).searchAsync(eq("book"), eq(4), any());
+    assertThat(result).extracting(BookSearchItem::sourceReference).containsExactly("OL3W", "OL4W");
+  }
+
+  private void providerReturns(final String query, final BookSearchItem... items) {
+    when(searchProvider.searchAsync(eq(query), eq(PROVIDER_LIMIT), any()))
+        .thenReturn(CompletableFuture.completedFuture(List.of(items)));
+  }
+
+  @SuppressWarnings("unchecked")
+  private List<Book> savedBooks() {
+    final ArgumentCaptor<List<Book>> captor = ArgumentCaptor.forClass(List.class);
+    verify(bookRepository).saveAllIfAbsent(captor.capture());
+    return captor.getValue();
+  }
+
+  private static BookSearchItem item(final String sourceReference, final String title) {
+    return new BookSearchItem(
+        sourceReference, title, "Author", sourceReference, "9780261102736", null, 1977);
+  }
+
+  private static Book book(final String sourceReference, final String title) {
+    return Book.builder()
+        .id(UUID.randomUUID())
+        .title(title)
+        .authorName("Author")
+        .sourceReference(sourceReference)
+        .build();
   }
 }

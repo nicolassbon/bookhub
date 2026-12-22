@@ -28,11 +28,6 @@ public class CatalogSearchConfig {
   }
 
   @Bean
-  public Duration providerTimeout(final OpenLibraryProperties openLibraryProperties) {
-    return Duration.ofMillis(openLibraryProperties.timeoutMs());
-  }
-
-  @Bean
   public CircuitBreaker openLibraryCircuitBreaker(
       final OpenLibraryProperties openLibraryProperties) {
     final OpenLibraryProperties.CircuitBreaker breaker = openLibraryProperties.circuitBreaker();

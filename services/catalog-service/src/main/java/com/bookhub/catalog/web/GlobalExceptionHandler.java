@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -118,6 +119,17 @@ public class GlobalExceptionHandler {
         "Bad Request",
         "INVALID_PARAMETER",
         message,
+        request.getRequestURI());
+  }
+
+  @ExceptionHandler(MissingServletRequestParameterException.class)
+  public ResponseEntity<ErrorResponse> handleMissingParameter(
+      final MissingServletRequestParameterException exception, final HttpServletRequest request) {
+    return buildError(
+        HttpStatus.BAD_REQUEST,
+        "Bad Request",
+        "INVALID_PARAMETER",
+        String.format("Missing required parameter '%s'", exception.getParameterName()),
         request.getRequestURI());
   }
 

@@ -35,6 +35,15 @@ class BookControllerTest {
   @MockitoBean private GetBookDetailService getBookDetailService;
 
   @Test
+  void shouldRejectMissingQuery() throws Exception {
+    mockMvc
+        .perform(get("/api/v1/books"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"))
+        .andExpect(jsonPath("$.message").value("Missing required parameter 'q'"));
+  }
+
+  @Test
   void shouldRejectQueryShorterThanTwoCharacters() throws Exception {
     mockMvc
         .perform(get("/api/v1/books").queryParam("q", "a"))
