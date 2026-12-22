@@ -9,15 +9,31 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.gateway.route.RouteDefinition;
 import org.springframework.cloud.gateway.route.RouteDefinitionLocator;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.reactive.server.WebTestClient;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("local")
 class GatewayApplicationLocalProfileTests {
 
   @Autowired private RouteDefinitionLocator routeDefinitionLocator;
+  @Autowired private WebTestClient webTestClient;
 
   @Test
   void contextLoads() {}
+
+  @Test
+  void shouldAllowTheAngularDevServerOrigin() {
+    webTestClient
+        .options()
+        .uri("/api/v1/auth/login")
+        .header("Origin", "http://localhost:4200")
+        .header("Access-Control-Request-Method", "POST")
+        .exchange()
+        .expectStatus()
+        .isOk()
+        .expectHeader()
+        .valueEquals("Access-Control-Allow-Origin", "http://localhost:4200");
+  }
 
   @Test
   void shouldConfigureRoutesForAllServicesInLocalProfile() {
