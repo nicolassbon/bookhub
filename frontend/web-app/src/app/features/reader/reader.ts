@@ -13,7 +13,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, firstValueFrom, filter, forkJoin, takeUntil, tap } from 'rxjs';
 import { BookFileResponse } from '../../core/api/contracts/book-files';
 import { LibraryEntryResponse } from '../../core/api/contracts/library';
+import { isConnectionError } from '../../core/api/connection-error';
 import { normalizeHttpError } from '../../core/api/error-normalizer';
+import { OfflineLibrary } from '../../core/offline/offline-library';
 import { BookFilesService } from '../../core/services/book-files.service';
 import { LibraryService } from '../../core/services/library.service';
 import {
@@ -30,6 +32,12 @@ import { MAX_SCALE, MIN_SCALE, ReaderPreferences } from './reader-preferences';
 
 const SAVE_DELAY_MS = 1500;
 const SCALE_STEP = 0.1;
+
+interface LoadedBook {
+  entry: LibraryEntryResponse;
+  file: BookFileResponse;
+  content: Blob;
+}
 
 type Panel = 'toc' | 'appearance';
 
@@ -48,6 +56,7 @@ type Panel = 'toc' | 'appearance';
 export class ReaderComponent implements AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly bookFilesService = inject(BookFilesService);
+  private readonly offlineLibrary = inject(OfflineLibrary);
   private readonly libraryService = inject(LibraryService);
   private readonly engines = inject(ReaderEngineFactory);
   private readonly preferences = inject(ReaderPreferences);
@@ -103,22 +112,18 @@ export class ReaderComponent implements AfterViewInit, OnDestroy {
     this.isLoading.set(true);
     this.errorMessage.set(null);
     try {
-      const { entry, file } = await firstValueFrom(
-        forkJoin({
-          entry: this.libraryService.getEntry(this.entryId),
-          file: this.bookFilesService.getFile(this.entryId)
-        }).pipe(takeUntil(this.destroyed))
-      );
+      const { entry, file, content } = await this.load();
       this.entry.set(entry);
       this.file = file;
-      this.isPdf.set(file.format === 'PDF');
-      this.appearance.set(this.preferences.load(file.format));
-      const content = await this.download();
       await this.openBook(entry, file, content);
     } catch (error) {
       if (this.isDestroyed) return;
       this.isLoading.set(false);
-      this.errorMessage.set(normalizeHttpError(error).message);
+      this.errorMessage.set(
+        isConnectionError(error)
+          ? 'No hay conexión y este libro no está guardado en este dispositivo.'
+          : normalizeHttpError(error).message
+      );
     }
   }
 
@@ -171,7 +176,12 @@ export class ReaderComponent implements AfterViewInit, OnDestroy {
   finish() {
     this.libraryService.updateReadingState(this.entryId, 'READ').subscribe({
       next: entry => this.entry.set(entry),
-      error: err => alert(normalizeHttpError(err).message)
+      error: err =>
+        alert(
+          isConnectionError(err)
+            ? 'Necesitás conexión para marcar el libro como leído.'
+            : normalizeHttpError(err).message
+        )
     });
   }
 
@@ -184,6 +194,45 @@ export class ReaderComponent implements AfterViewInit, OnDestroy {
     if (document.visibilityState === 'hidden') {
       this.savePosition();
     }
+  }
+
+  /** Prefers the copy of this device, and falls back to it entirely when the server is out of reach. */
+  private async load(): Promise<LoadedBook> {
+    const remote = firstValueFrom(
+      forkJoin({
+        entry: this.libraryService.getEntry(this.entryId),
+        file: this.bookFilesService.getFile(this.entryId)
+      }).pipe(takeUntil(this.destroyed))
+    );
+    try {
+      const { entry, file } = await remote;
+      this.showFormat(file);
+      const stored = await this.offlineLibrary.get(this.entryId);
+      const current = stored?.book.file.uploadedAt === file.uploadedAt ? stored : null;
+      const content = current?.content ?? (await this.download());
+      await this.offlineLibrary.save(entry, file, current ? null : content);
+      return { entry, file: await this.withLatestPosition(file), content };
+    } catch (error) {
+      const stored = isConnectionError(error) ? await this.offlineLibrary.get(this.entryId) : null;
+      if (!stored) throw error;
+      const { entry, file } = stored.book;
+      this.showFormat(file);
+      return { entry, file: await this.withLatestPosition(file), content: stored.content };
+    }
+  }
+
+  private showFormat(file: BookFileResponse) {
+    this.isPdf.set(file.format === 'PDF');
+    this.appearance.set(this.preferences.load(file.format));
+  }
+
+  /** What was read on this device may not have reached the server yet. */
+  private async withLatestPosition(file: BookFileResponse): Promise<BookFileResponse> {
+    const local = await this.offlineLibrary.position(this.entryId);
+    if (!local || local.fileVersion !== file.uploadedAt) return file;
+    const { location, fraction, readAt } = local;
+    const isNewer = !file.position || Date.parse(readAt) > Date.parse(file.position.updatedAt);
+    return isNewer ? { ...file, position: { location, fraction, updatedAt: readAt } } : file;
   }
 
   private async download(): Promise<Blob> {
@@ -266,11 +315,22 @@ export class ReaderComponent implements AfterViewInit, OnDestroy {
     const position = this.position();
     if (this.isLoading() || !position || position.location === this.savedLocation) return;
 
+    const { location, fraction } = position;
     const previous = this.savedLocation;
-    this.savedLocation = position.location;
+    const readAt = new Date().toISOString();
+    this.savedLocation = location;
+    const kept = this.offlineLibrary.savePosition({
+      entryId: this.entryId,
+      fileVersion: this.file!.uploadedAt,
+      location,
+      fraction,
+      readAt,
+      isSynced: false
+    });
     this.bookFilesService
-      .savePosition(this.entryId, { location: position.location, fraction: position.fraction })
+      .savePosition(this.entryId, { location, fraction })
       .subscribe({
+        next: () => void kept.then(() => this.offlineLibrary.markSynced(this.entryId, readAt)),
         error: err => {
           // Leaves it pending, so the next page turn tries again.
           this.savedLocation = previous;

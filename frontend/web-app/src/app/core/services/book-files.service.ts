@@ -3,6 +3,9 @@ import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { BookFileResponse, SaveReadingPositionRequest } from '../api/contracts/book-files';
 
+/** The service worker would hide the progress of large transfers. */
+const BYPASS_SERVICE_WORKER = { 'ngsw-bypass': 'true' };
+
 @Injectable({
   providedIn: 'root'
 })
@@ -22,6 +25,7 @@ export class BookFilesService {
     const body = new FormData();
     body.append('file', file, file.name);
     return this.http.put<BookFileResponse>(this.fileUrl(entryId), body, {
+      headers: BYPASS_SERVICE_WORKER,
       observe: 'events',
       reportProgress: true
     });
@@ -29,6 +33,7 @@ export class BookFilesService {
 
   download(entryId: string): Observable<HttpEvent<Blob>> {
     return this.http.get(`${this.fileUrl(entryId)}/content`, {
+      headers: BYPASS_SERVICE_WORKER,
       observe: 'events',
       reportProgress: true,
       responseType: 'blob'

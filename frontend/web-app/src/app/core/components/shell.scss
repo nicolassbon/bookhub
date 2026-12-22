@@ -95,6 +95,17 @@
     }
   }
 
+  .btn-install {
+    background: var(--bh-color-text-primary);
+    border: none;
+    padding: 8px 14px;
+    border-radius: var(--bh-radius-md);
+    font: inherit;
+    font-weight: 600;
+    color: var(--bh-color-text-on-dark);
+    cursor: pointer;
+  }
+
   .btn-logout {
     background: none;
     border: 1px solid var(--bh-color-border);
@@ -143,4 +154,12 @@
   text-align: center;
   color: var(--bh-color-text-muted);
   font-size: 0.875rem;
+}
+
+.offline-notice {
+  padding: 10px 24px;
+  background-color: var(--bh-color-warning-light);
+  color: var(--bh-color-text-primary);
+  text-align: center;
+  font-size: 0.9rem;
 }

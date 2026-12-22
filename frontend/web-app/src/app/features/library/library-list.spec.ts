@@ -1,5 +1,8 @@
 import { render, screen } from '@testing-library/angular';
 import { TestBed } from '@angular/core/testing';
+import { SessionStore } from '../../core/auth/session.store';
+import { OfflineLibrary } from '../../core/offline/offline-library';
+import { READER, entryOf, fileOf, useFakeIndexedDb } from '../../core/offline/testing';
 import { LibraryListComponent } from './library-list';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
@@ -47,5 +50,32 @@ describe('LibraryListComponent', () => {
     expect(screen.getByText('Rayuela')).toBeTruthy();
     expect(screen.getByText('50%')).toBeTruthy();
     expect(screen.getByText('Página 300 de 600')).toBeTruthy();
+  });
+
+  describe('without a connection', () => {
+    let restore: () => void;
+    beforeEach(() => (restore = useFakeIndexedDb()));
+    afterEach(() => restore());
+
+    it('shows only the books of this device and what works with them', async () => {
+      TestBed.configureTestingModule({
+        providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
+      });
+      TestBed.inject(SessionStore).user.set(READER);
+      await TestBed.inject(OfflineLibrary).save(entryOf('e1'), fileOf('e1'), new Blob(['book']));
+
+      const fixture = TestBed.createComponent(LibraryListComponent);
+      fixture.detectChanges();
+      const httpMock = TestBed.inject(HttpTestingController);
+      httpMock.expectOne('/api/v1/library/me/files').error(new ProgressEvent('error'));
+      httpMock.expectOne('/api/v1/library/me/books').error(new ProgressEvent('error'));
+      await vi.waitFor(() => expect(fixture.componentInstance.isLoading()).toBe(false));
+      fixture.detectChanges();
+
+      expect(screen.getByRole('link', { name: 'Leer' }).getAttribute('href')).toBe('/library/e1/read');
+      expect(screen.getByText(/En este dispositivo/)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Actualizar' })).toBeNull();
+      expect(screen.queryByText('Reemplazar archivo')).toBeNull();
+    });
   });
 });

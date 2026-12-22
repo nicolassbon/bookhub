@@ -1,6 +1,7 @@
 import { HttpInterceptorFn, HttpRequest, HttpHandlerFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, switchMap, throwError, Observable, BehaviorSubject, filter, take } from 'rxjs';
+import { isConnectionError } from '../api/connection-error';
 import { SessionStore } from './session.store';
 import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
@@ -65,8 +66,11 @@ function handle401Error(
       }),
       catchError(refreshError => {
         isRefreshing = false;
-        sessionStore.clearSession();
-        router.navigate(['/login']);
+        // Losing the connection says nothing about the session.
+        if (!isConnectionError(refreshError)) {
+          sessionStore.clearSession();
+          router.navigate(['/login']);
+        }
         return throwError(() => refreshError);
       })
     );

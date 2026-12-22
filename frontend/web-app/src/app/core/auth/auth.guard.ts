@@ -6,7 +6,8 @@ export const authGuard: CanActivateFn = (route, state) => {
   const sessionStore = inject(SessionStore);
   const router = inject(Router);
 
-  if (sessionStore.isAuthenticated()) {
+  const canOpenOffline = route.data?.['offline'] === true && sessionStore.isOffline();
+  if (sessionStore.isAuthenticated() || canOpenOffline) {
     return true;
   }
 

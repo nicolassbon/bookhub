@@ -36,11 +36,13 @@ export const routes: Routes = [
   },
   {
     path: 'library',
+    data: { offline: true },
     canActivate: [authGuard],
     loadComponent: () => import('./features/library/library-list').then(m => m.LibraryListComponent)
   },
   {
     path: 'library/:entryId/read',
+    data: { offline: true },
     canActivate: [authGuard],
     loadComponent: () => import('./features/reader/reader').then(m => m.ReaderComponent)
   },

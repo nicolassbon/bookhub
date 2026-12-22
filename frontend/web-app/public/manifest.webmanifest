@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "BookHub",
+  "short_name": "BookHub",
+  "description": "Tu biblioteca y tus lecturas, también sin conexión.",
+  "lang": "es",
+  "start_url": "/library",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#f4f1ea",
+  "categories": ["books", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
