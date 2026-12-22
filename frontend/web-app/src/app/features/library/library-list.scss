@@ -167,3 +167,19 @@
     }
   }
 }
+
+.device-notice {
+  margin: 0 0 16px;
+  color: var(--bh-color-text-secondary);
+
+  button {
+    padding: 8px;
+    border: none;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    color: var(--bh-color-text-primary);
+    cursor: pointer;
+  }
+}

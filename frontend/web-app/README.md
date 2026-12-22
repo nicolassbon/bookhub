@@ -38,7 +38,7 @@ foliate-js has no stable releases. It is pinned to a commit in `package.json`; a
 ## Offline Reading
 
 - The service worker (`ngsw-config.json`) stores the app itself. It exists only in production builds, so `pnpm start` does not work offline. Browsers require HTTPS for it, except on `localhost`.
-- `src/app/core/offline` keeps the opened books and their positions in IndexedDB. The most recent reading wins when a position is sent to the server.
+- `src/app/core/offline` keeps the opened books and their positions in IndexedDB. A position is sent only when it is newer than the one on the server, which dates each position when it receives it. With two devices reading offline at once, the first one to reconnect can therefore win over a later reading.
 - Without a server the app continues as the last user of the device, without a token, and opens only the routes marked `offline`. A rejected refresh token still ends the session.
 - Logging out deletes the books of the device, and so does the login of another user. An expired session keeps them stored until one of those happens.
 

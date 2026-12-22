@@ -100,10 +100,17 @@ export class OfflineLibrary {
 
   /** Leaves the position pending when the user kept reading while this one was being sent. */
   async markSynced(entryId: string, readAt: string): Promise<void> {
-    const position = await this.position(entryId);
-    if (position?.readAt === readAt) {
-      await this.savePosition({ ...position, isSynced: true });
-    }
+    await this.attempt(undefined, () =>
+      // Compares and writes in one transaction, so that a later position cannot slip in between.
+      this.run([POSITIONS], 'readwrite', transaction => {
+        const positions = transaction.objectStore(POSITIONS);
+        const request: IDBRequest<OfflinePosition | undefined> = positions.get(entryId);
+        request.onsuccess = () => {
+          const position = request.result;
+          if (position?.readAt === readAt) positions.put({ ...position, isSynced: true });
+        };
+      })
+    );
   }
 
   async position(entryId: string): Promise<OfflinePosition | null> {

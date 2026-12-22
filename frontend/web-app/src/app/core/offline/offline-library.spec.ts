@@ -90,6 +90,17 @@ describe('OfflineLibrary', () => {
     expect((await library.position('e1'))?.location).toBe('here');
   });
 
+  it('does not lose a position saved while the previous one is marked as sent', async () => {
+    await library.savePosition(position('2026-12-02T00:00:00Z'));
+
+    await Promise.all([
+      library.markSynced('e1', '2026-12-02T00:00:00Z'),
+      library.savePosition(position('2026-12-03T00:00:00Z', { location: 'later' }))
+    ]);
+
+    expect((await library.pendingPositions()).map(pending => pending.location)).toEqual(['later']);
+  });
+
   it('acts as empty when the browser has no storage', async () => {
     restore();
     delete (globalThis as { indexedDB?: unknown }).indexedDB;

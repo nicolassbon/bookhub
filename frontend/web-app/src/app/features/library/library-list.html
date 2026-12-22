@@ -38,6 +38,13 @@
   </div>
 </div>
 
+@if (isShowingDevice() && !isLoading()) {
+  <p class="device-notice" role="status">
+    Mostrando solo los libros guardados en este dispositivo.
+    <button type="button" (click)="refresh()">Reintentar</button>
+  </p>
+}
+
 @if (isLoading()) {
   <app-loading-state message="Cargando tu biblioteca..."></app-loading-state>
 } @else if (errorMessage()) {

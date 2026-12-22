@@ -16,7 +16,7 @@ export class OfflineSync {
   private readonly offlineLibrary = inject(OfflineLibrary);
   private running: Promise<void> | null = null;
 
-  /** Grows every time the server received positions, so that open screens can refresh. */
+  /** Grows when the connection returned or positions were sent, so that open screens can refresh. */
   readonly revision = signal(0);
 
   constructor() {
@@ -34,15 +34,21 @@ export class OfflineSync {
 
   async reconnect(): Promise<void> {
     if (this.sessionStore.isAuthenticated()) {
-      await this.sync();
+      await this.syncAndRefresh();
     } else if (this.sessionStore.isOffline()) {
       try {
-        // Getting a token turns the session back online, which triggers the sync above.
         await firstValueFrom(this.authService.refreshToken());
+        await this.syncAndRefresh();
       } catch (error) {
         if (!isConnectionError(error)) this.sessionStore.clearSession();
       }
     }
+  }
+
+  private async syncAndRefresh(): Promise<void> {
+    const before = this.revision();
+    await this.sync();
+    if (this.revision() === before) this.revision.update(revision => revision + 1);
   }
 
   sync(): Promise<void> {

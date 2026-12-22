@@ -76,6 +76,14 @@ describe('LibraryListComponent', () => {
       expect(screen.getByText(/En este dispositivo/)).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'Actualizar' })).toBeNull();
       expect(screen.queryByText('Reemplazar archivo')).toBeNull();
+
+      screen.getByRole('button', { name: 'Reintentar' }).click();
+      httpMock.expectOne('/api/v1/library/me/books').flush([entryOf('e1'), entryOf('e2', 'Ficciones')]);
+      httpMock.expectOne('/api/v1/library/me/files').flush([fileOf('e1')]);
+      fixture.detectChanges();
+
+      expect(screen.getByText('Ficciones')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
     });
   });
 });

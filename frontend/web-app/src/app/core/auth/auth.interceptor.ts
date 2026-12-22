@@ -1,13 +1,10 @@
-import { HttpInterceptorFn, HttpRequest, HttpHandlerFn, HttpErrorResponse } from '@angular/common/http';
+import { HttpInterceptorFn, HttpRequest, HttpEvent, HttpHandlerFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, switchMap, throwError, Observable, BehaviorSubject, filter, take } from 'rxjs';
+import { catchError, switchMap, throwError, Observable } from 'rxjs';
 import { isConnectionError } from '../api/connection-error';
 import { SessionStore } from './session.store';
 import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
-
-let isRefreshing = false;
-const refreshTokenSubject = new BehaviorSubject<string | null>(null);
 
 const PUBLIC_PATHS = [
   '/api/v1/auth/login',
@@ -49,42 +46,22 @@ function handle401Error(
   sessionStore: SessionStore,
   authService: AuthService,
   router: Router
-): Observable<any> {
-  if (!isRefreshing) {
-    isRefreshing = true;
-    refreshTokenSubject.next(null);
-
-    return authService.refreshToken().pipe(
-      switchMap(res => {
-        isRefreshing = false;
-        refreshTokenSubject.next(res.accessToken);
-        return next(
-          req.clone({
-            headers: req.headers.set('Authorization', `Bearer ${res.accessToken}`)
-          })
-        );
-      }),
-      catchError(refreshError => {
-        isRefreshing = false;
-        // Losing the connection says nothing about the session.
-        if (!isConnectionError(refreshError)) {
-          sessionStore.clearSession();
-          router.navigate(['/login']);
-        }
-        return throwError(() => refreshError);
-      })
-    );
-  } else {
-    return refreshTokenSubject.pipe(
-      filter(token => token !== null),
-      take(1),
-      switchMap(token =>
-        next(
-          req.clone({
-            headers: req.headers.set('Authorization', `Bearer ${token!}`)
-          })
-        )
+): Observable<HttpEvent<unknown>> {
+  return authService.refreshToken().pipe(
+    catchError(refreshError => {
+      // Losing the connection says nothing about the session.
+      if (!isConnectionError(refreshError)) {
+        sessionStore.clearSession();
+        router.navigate(['/login']);
+      }
+      return throwError(() => refreshError);
+    }),
+    switchMap(res =>
+      next(
+        req.clone({
+          headers: req.headers.set('Authorization', `Bearer ${res.accessToken}`)
+        })
       )
-    );
-  }
+    )
+  );
 }

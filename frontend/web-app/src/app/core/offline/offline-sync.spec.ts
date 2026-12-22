@@ -95,10 +95,24 @@ describe('OfflineSync', () => {
 
     const done = sync.reconnect();
     (await request('POST', '/api/v1/auth/refresh')).flush({ accessToken: 'fresh', expiresIn: 900, user: READER });
+    (await request('GET', FILE)).flush(fileOf('e1', { uploadedAt: 'another file' }));
     await done;
 
     expect(session.isAuthenticated()).toBe(true);
     expect(session.isOffline()).toBe(false);
+    // Nothing was sent, but open screens still have to leave the offline view.
+    expect(sync.revision()).toBe(1);
+  });
+
+  it('renews the session once when the phone wakes up and reconnects at the same time', async () => {
+    session.accessToken.set(null);
+    const sync = TestBed.inject(OfflineSync);
+
+    void sync.reconnect();
+    void sync.reconnect();
+
+    // expectOne fails when there are two.
+    await request('POST', '/api/v1/auth/refresh');
   });
 
   it('ends the session when the server rejects it', async () => {
