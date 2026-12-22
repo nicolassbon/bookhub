@@ -31,6 +31,10 @@ At minimum, ensure these are set:
 - `JWT_RSA_PRIVATE_KEY`
 - `JWT_RSA_PUBLIC_KEY`
 - `PASSWORD_RESET_HASH_SECRET`
+- `SERVICE_CLIENT_ID`
+- `SERVICE_CLIENT_SECRET`
+
+The RSA keys must be a matching pair of at least 2048 bits, in PKCS#8 (private) and X.509 (public) PEM format. Line breaks are optional.
 
 `docker compose` reads the repository-root `.env` through the service-level `env_file` entries, so you do not need to export these variables manually before running the stack.
 
@@ -41,6 +45,22 @@ From `infrastructure/docker`:
 ```bash
 docker compose -f compose.yml -f compose.dev.yml up --build -d
 ```
+
+### Demo data
+
+Add `compose.demo.yml` to start with a ready-to-show account:
+
+```bash
+docker compose -f compose.yml -f compose.dev.yml -f compose.demo.yml up --build -d
+```
+
+- Log in as `demo@bookhub.local` with password `DemoPassword123!`.
+- The account has 16 library entries, a yearly goal, and 2 reviews over a catalog of 30 books.
+- Password reset links are written to the log: `docker compose -f compose.yml -f compose.dev.yml logs identity-service | grep DEMO`.
+- Start from empty volumes. If a seeded book was already imported from Open Library under another ID, the existing row wins and the demo library entry points to an ID the catalog does not have.
+- Seeds run on every start while the profile is active, so a deleted demo entry comes back after a restart.
+- The credentials are public. Never use this override outside a local demo.
+- The demo account stays in the database volumes when you go back to the normal stack. Run `docker compose -f compose.yml -f compose.dev.yml down -v` to remove it. This deletes all local data.
 
 ## 3) Useful commands
 

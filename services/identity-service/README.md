@@ -49,6 +49,15 @@ Identity and authentication service for BookHub.
 
 The OpenAPI 3 document is served at `/v3/api-docs` and aggregated by the gateway at `/swagger-ui.html`.
 
+## Demo profile
+
+Run with `SPRING_PROFILES_ACTIVE=local,demo`:
+
+- Logs password reset links instead of mailing them and drops `mail` from readiness. Reset links are credentials: never enable this profile with real accounts.
+- Seeds the demo account `demo@bookhub.local` / `DemoPassword123!`.
+
+The seed is an idempotent Flyway callback in `src/main/resources/db/demo/`. It runs after every migrate and is not recorded in the schema history.
+
 ## Persistence
 
 Flyway migrations live in `src/main/resources/db/migration/` and currently cover users, refresh tokens, password-reset tokens, refresh-token hashing, and password-reset token constraints.

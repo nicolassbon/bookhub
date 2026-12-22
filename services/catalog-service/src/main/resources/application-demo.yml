@@ -1,0 +1,7 @@
+# Portfolio demo: layered on top of another profile, for example SPRING_PROFILES_ACTIVE=local,demo.
+spring:
+  config:
+    activate:
+      on-profile: demo
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo

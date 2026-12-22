@@ -1,0 +1,13 @@
+# Demo override: seeds portfolio data and logs password reset links instead of mailing them.
+services:
+  identity-service:
+    environment:
+      SPRING_PROFILES_ACTIVE: local,demo
+
+  catalog-service:
+    environment:
+      SPRING_PROFILES_ACTIVE: local,demo
+
+  library-service:
+    environment:
+      SPRING_PROFILES_ACTIVE: local,demo

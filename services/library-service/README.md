@@ -65,6 +65,14 @@ User library service for BookHub.
 
 The OpenAPI 3 document is served at `/v3/api-docs` and aggregated by the gateway at `/swagger-ui.html`.
 
+## Demo profile
+
+Run with `SPRING_PROFILES_ACTIVE=local,demo`:
+
+- Seeds the demo user with 16 library entries, a yearly goal, and 2 reviews.
+
+The seed is an idempotent Flyway callback in `src/main/resources/db/demo/`. It runs after every migrate and is not recorded in the schema history.
+
 ## Persistence
 
 Flyway migrations live in `src/main/resources/db/migration/` and currently include user books, yearly goals, reviews, notifications, and PRD-alignment changes for the user-books model.

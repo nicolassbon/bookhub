@@ -164,6 +164,8 @@ This endpoint is anti-enumeration safe: it always returns the same response, eve
 - Empty body.
 - Always returned for syntactically valid requests.
 
+**Demo profile**: when identity-service runs with the `demo` profile, the reset link is written to the service log instead of being mailed, and readiness does not depend on SMTP. The HTTP contract does not change. This profile must never be used with real accounts.
+
 #### `POST /api/v1/auth/reset-password`
 
 Completes the password reset flow using a Password Reset Token.

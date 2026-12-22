@@ -2,11 +2,13 @@ package com.bookhub.identity.infrastructure.mail;
 
 import com.bookhub.identity.config.PasswordResetProperties;
 import com.bookhub.identity.domain.auth.MailSenderPort;
+import org.springframework.context.annotation.Profile;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
 @Component
+@Profile("!demo")
 public class JavaMailSenderAdapter implements MailSenderPort {
 
   private static final String RESET_SUBJECT = "BookHub password reset";
