@@ -26,6 +26,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @ExtendWith(MockitoExtension.class)
 class SearchBooksServiceTest {
@@ -101,6 +102,16 @@ class SearchBooksServiceTest {
 
     verify(searchProvider, times(2)).searchAsync(any(), anyInt(), any());
     verify(bookRepository, never()).saveAllIfAbsent(anyList());
+  }
+
+  @Test
+  void shouldReturnNoBooksWhenProviderResultsCannotBeSaved() {
+    when(bookRepository.searchByQuery("hobbit", 20)).thenReturn(List.of());
+    providerReturns("hobbit", item("OL1W", "The Hobbit"));
+    when(bookRepository.saveAllIfAbsent(anyList()))
+        .thenThrow(new DataIntegrityViolationException("invalid row"));
+
+    assertThat(searchBooksService.search("hobbit", 20, 0)).isEmpty();
   }
 
   @Test

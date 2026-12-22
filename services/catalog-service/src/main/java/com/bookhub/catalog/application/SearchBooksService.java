@@ -14,6 +14,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -108,7 +109,16 @@ public class SearchBooksService {
             .map(this::toBook)
             .toList();
     recordDuration("catalog.search.external.duration", start);
-    return found.isEmpty() ? List.of() : bookRepository.saveAllIfAbsent(found);
+    return found.isEmpty() ? List.of() : store(query, found);
+  }
+
+  private List<Book> store(final String query, final List<Book> books) {
+    try {
+      return bookRepository.saveAllIfAbsent(books);
+    } catch (DataAccessException exception) {
+      log.error("Could not store provider results query='{}'", query, exception);
+      return List.of();
+    }
   }
 
   private boolean isStorable(final BookSearchItem item) {

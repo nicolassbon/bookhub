@@ -408,8 +408,8 @@ Notes:
 - A book matches when its title, original title, author, and ISBN together contain every word of `q`. Case, accents, and punctuation are ignored.
 - Exact titles come first, then titles that start with `q`, then books that contain it as a phrase. Within each group the most read books come first.
 - `title` is the Spanish title when the curated catalog has one. The original title is searchable but not returned.
-- When the catalog has no match, up to 20 Provider results are stored and returned with canonical UUID IDs. The same search does not ask the Provider again.
-- If the Provider fails or takes too long, the result is an empty list, and the next search asks again.
+- When the catalog has no match, up to 20 Provider results are stored with canonical UUID IDs. The response has the ones that match `q`, or all of them when none does. The same search does not ask the Provider again.
+- If the Provider fails or takes too long, or its results cannot be stored, the result is an empty list, and the next search asks again.
 - `limit` accepts 1 to 100 (default 20) and `offset` starts at 0.
 
 **Response — 200 OK**
