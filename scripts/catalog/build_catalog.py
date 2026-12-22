@@ -82,7 +82,9 @@ def fetch(cache_file, **params):
             time.sleep(5 * attempt)
     else:
         raise SystemExit(f"Open Library did not answer {url}")
-    cache_file.write_text(json.dumps(docs))
+    partial = cache_file.with_suffix(".partial")
+    partial.write_text(json.dumps(docs))
+    partial.replace(cache_file)
     time.sleep(SECONDS_BETWEEN_REQUESTS)
     return docs
 
