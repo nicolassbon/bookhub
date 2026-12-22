@@ -42,6 +42,7 @@ Identity and authentication service for BookHub.
 - Requires JWT settings via `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_RSA_PRIVATE_KEY`, and `JWT_RSA_PUBLIC_KEY`.
 - Requires service credentials via `SERVICE_CLIENT_ID` and `SERVICE_CLIENT_SECRET` for service-token issuance.
 - Requires password-reset hashing secret via `PASSWORD_RESET_HASH_SECRET`.
+- SMTP timeouts are bounded through `SPRING_MAIL_SMTP_CONNECTION_TIMEOUT_MS`, `SPRING_MAIL_SMTP_TIMEOUT_MS`, and `SPRING_MAIL_SMTP_WRITE_TIMEOUT_MS`.
 - Uses refresh-token hashing and configurable cookie settings under `auth.refresh-token.*`.
 
 ## Persistence
