@@ -15,9 +15,16 @@ spring:
   flyway:
     enabled: ${FLYWAY_ENABLED:true}
     locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
+  servlet:
+    multipart:
+      max-file-size: ${LIBRARY_FILES_MAX_SIZE:100MB}
+      max-request-size: -1
 
 server:
   port: ${SERVER_PORT:8083}
+  tomcat:
+    # Reads slightly oversized uploads to the end so the client gets the 413 instead of a reset.
+    max-swallow-size: 150MB
 
 management:
   prometheus:
@@ -59,6 +66,10 @@ jwt:
   audience: ${JWT_AUDIENCE}
   rsa:
     public-key: ${JWT_RSA_PUBLIC_KEY}
+
+library:
+  files:
+    directory: ${LIBRARY_FILES_DIR:${user.home}/.bookhub/book-files}
 
 catalog:
   service:

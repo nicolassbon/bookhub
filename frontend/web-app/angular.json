@@ -27,6 +27,16 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "pdf.worker.min.mjs",
+                "input": "node_modules/pdfjs-dist/legacy/build",
+                "output": "pdfjs"
+              },
+              {
+                "glob": "{cmaps,iccs,standard_fonts,wasm}/**/*",
+                "input": "node_modules/pdfjs-dist",
+                "output": "pdfjs"
               }
             ],
             "styles": ["src/styles.scss"]
@@ -45,7 +55,15 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "fonts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                }
+              }
             },
             "development": {
               "optimization": false,

@@ -692,6 +692,78 @@ Example when canonical `pageCount` is unknown:
 }
 ```
 
+#### Book files
+
+A user can attach one digital copy (EPUB or PDF) to each Library Entry and read it in the app. The file is private: only the owner of the entry can see, replace, download, or remove it.
+
+The service recognizes the format from the content, not from the name. The maximum size is 100 MB (`LIBRARY_FILES_MAX_SIZE`) and the bytes are kept in `LIBRARY_FILES_DIR`. Deleting the Library Entry deletes its file.
+
+Every operation below returns `403 LIBRARY_ENTRY_OWNERSHIP` when the entry belongs to another user and `404 LIBRARY_ENTRY_NOT_FOUND` when it does not exist. Except for the list and the upload, they return `404 BOOK_FILE_NOT_FOUND` when the entry has no file.
+
+#### `GET /api/v1/library/me/files`
+
+Returns the files of the authenticated user, using the same shape as the upload response.
+
+#### `PUT /api/v1/library/books/{entryId}/file`
+
+Uploads the file as `multipart/form-data`, in the part named `file`. An existing file is replaced and its reading position is cleared.
+
+**Response — 200 OK**
+
+```json
+{
+  "entryId": "7f0c1f0e-6f0e-4c39-9d0a-3f6f1b0a2c11",
+  "format": "EPUB",
+  "fileName": "clean-code.epub",
+  "sizeBytes": 4812345,
+  "uploadedAt": "2026-12-22T18:00:00Z",
+  "position": null
+}
+```
+
+**Error — 413 Payload Too Large (`BOOK_FILE_TOO_LARGE`)**: the file is over the maximum size.
+
+**Error — 415 Unsupported Media Type (`UNSUPPORTED_BOOK_FILE`)**: the content is neither an EPUB nor a PDF.
+
+#### `GET /api/v1/library/books/{entryId}/file`
+
+Returns the file details, including the last reading position once there is one:
+
+```json
+{
+  "position": {
+    "location": "epubcfi(/6/14!/4/2/14)",
+    "fraction": 0.42,
+    "updatedAt": "2026-12-22T21:10:00Z"
+  }
+}
+```
+
+#### `GET /api/v1/library/books/{entryId}/file/content`
+
+Downloads the file. Supports `Range` and `If-None-Match`.
+
+#### `DELETE /api/v1/library/books/{entryId}/file`
+
+Removes the file and its reading position, and keeps the Library Entry. Returns `204 No Content`.
+
+#### `PUT /api/v1/library/books/{entryId}/file/position`
+
+Saves where the reader stopped. `location` is chosen by the client and returned unchanged; `fraction` goes from `0` to `1`. Returns `204 No Content`.
+
+- Reading Progress follows the position when the page count is known.
+- Reaching the end does not finish the book: progress stops one page before the last until the user marks the entry as `READ`.
+- An entry already in `READ` keeps its progress and state.
+
+**Request**
+
+```json
+{
+  "location": "epubcfi(/6/14!/4/2/14)",
+  "fraction": 0.42
+}
+```
+
 ### Yearly goals
 
 #### `PUT /api/v1/goals/yearly`

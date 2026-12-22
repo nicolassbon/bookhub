@@ -97,6 +97,11 @@
               Actualizar
             </button>
           </div>
+
+          <app-book-file-actions
+            [entryId]="item.entryId"
+            [file]="files().get(item.entryId) ?? null"
+            (fileChange)="setFile(item.entryId, $event)" />
         </div>
       </div>
     }

@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import com.bookhub.library.application.error.LibraryEntryNotFoundException;
 import com.bookhub.library.application.error.LibraryEntryOwnershipException;
+import com.bookhub.library.domain.BookFileRepository;
 import com.bookhub.library.domain.BookSnapshot;
 import com.bookhub.library.domain.ReadingState;
 import com.bookhub.library.domain.UserBook;
@@ -22,6 +23,7 @@ import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 @ExtendWith(MockitoExtension.class)
 class DeleteLibraryEntryServiceTest {
@@ -34,11 +36,13 @@ class DeleteLibraryEntryServiceTest {
   @Mock private UserBookRepository userBookRepository;
   @Mock private YearlyGoalProgressService yearlyGoalProgressService;
 
+  @Mock private BookFileRepository bookFileRepository;
+  @Mock private ApplicationEventPublisher events;
   @InjectMocks private DeleteLibraryEntryService service;
 
   @Test
   void shouldDeleteEntryOwnedByUser() {
-    when(userBookRepository.findById(ENTRY_ID)).thenReturn(Optional.of(ownedEntry()));
+    when(userBookRepository.findByIdForUpdate(ENTRY_ID)).thenReturn(Optional.of(ownedEntry()));
 
     service.execute(OWNER_ID, ENTRY_ID);
 
@@ -50,7 +54,7 @@ class DeleteLibraryEntryServiceTest {
   void shouldRecalculateGoalAfterDeletingAFinishedEntry() {
     final UserBook entry = ownedEntry();
     entry.updateState(ReadingState.READ);
-    when(userBookRepository.findById(ENTRY_ID)).thenReturn(Optional.of(entry));
+    when(userBookRepository.findByIdForUpdate(ENTRY_ID)).thenReturn(Optional.of(entry));
 
     service.execute(OWNER_ID, ENTRY_ID);
 
@@ -61,7 +65,7 @@ class DeleteLibraryEntryServiceTest {
 
   @Test
   void shouldRejectDeletionByAnotherUser() {
-    when(userBookRepository.findById(ENTRY_ID)).thenReturn(Optional.of(ownedEntry()));
+    when(userBookRepository.findByIdForUpdate(ENTRY_ID)).thenReturn(Optional.of(ownedEntry()));
 
     assertThatThrownBy(() -> service.execute(OTHER_USER_ID, ENTRY_ID))
         .isInstanceOf(LibraryEntryOwnershipException.class);
@@ -71,7 +75,7 @@ class DeleteLibraryEntryServiceTest {
 
   @Test
   void shouldFailWhenEntryDoesNotExist() {
-    when(userBookRepository.findById(ENTRY_ID)).thenReturn(Optional.empty());
+    when(userBookRepository.findByIdForUpdate(ENTRY_ID)).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> service.execute(OWNER_ID, ENTRY_ID))
         .isInstanceOf(LibraryEntryNotFoundException.class);

@@ -1,5 +1,6 @@
 package com.bookhub.library.web;
 
+import com.bookhub.library.application.error.BookFileNotFoundException;
 import com.bookhub.library.application.error.BookNotFoundInCatalogException;
 import com.bookhub.library.application.error.BookNotReadException;
 import com.bookhub.library.application.error.CatalogIntegrationException;
@@ -10,6 +11,7 @@ import com.bookhub.library.application.error.NotificationNotFoundException;
 import com.bookhub.library.application.error.NotificationOwnershipException;
 import com.bookhub.library.application.error.ReviewAlreadyExistsException;
 import com.bookhub.library.application.error.ReviewNotFoundException;
+import com.bookhub.library.application.error.UnsupportedBookFileException;
 import com.bookhub.library.application.error.YearlyGoalNotFoundException;
 import com.bookhub.library.domain.ReadingProgressException;
 import com.bookhub.library.web.admin.InvalidReviewStatusException;
@@ -24,6 +26,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @Slf4j
@@ -220,6 +224,50 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(InvalidReviewStatusException.class)
   public ResponseEntity<ErrorResponse> handleInvalidReviewStatus(
       final InvalidReviewStatusException exception, final HttpServletRequest request) {
+    return buildError(
+        HttpStatus.BAD_REQUEST,
+        "Validation Error",
+        "VALIDATION_ERROR",
+        exception.getMessage(),
+        request.getRequestURI());
+  }
+
+  @ExceptionHandler(BookFileNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleBookFileNotFound(
+      final BookFileNotFoundException exception, final HttpServletRequest request) {
+    return buildError(
+        HttpStatus.NOT_FOUND,
+        "Not Found",
+        "BOOK_FILE_NOT_FOUND",
+        exception.getMessage(),
+        request.getRequestURI());
+  }
+
+  @ExceptionHandler(UnsupportedBookFileException.class)
+  public ResponseEntity<ErrorResponse> handleUnsupportedBookFile(
+      final UnsupportedBookFileException exception, final HttpServletRequest request) {
+    return buildError(
+        HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+        "Unsupported Media Type",
+        "UNSUPPORTED_BOOK_FILE",
+        exception.getMessage(),
+        request.getRequestURI());
+  }
+
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceeded(
+      final MaxUploadSizeExceededException exception, final HttpServletRequest request) {
+    return buildError(
+        HttpStatus.PAYLOAD_TOO_LARGE,
+        "Payload Too Large",
+        "BOOK_FILE_TOO_LARGE",
+        "The file exceeds the maximum upload size",
+        request.getRequestURI());
+  }
+
+  @ExceptionHandler(MissingServletRequestPartException.class)
+  public ResponseEntity<ErrorResponse> handleMissingServletRequestPart(
+      final MissingServletRequestPartException exception, final HttpServletRequest request) {
     return buildError(
         HttpStatus.BAD_REQUEST,
         "Validation Error",

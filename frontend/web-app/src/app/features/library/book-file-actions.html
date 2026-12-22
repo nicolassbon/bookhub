@@ -1,0 +1,32 @@
+<div class="file-actions">
+  @if (file(); as current) {
+    <a class="read-link" [routerLink]="['/library', entryId(), 'read']">
+      {{ current.position ? 'Seguir leyendo' : 'Leer' }}
+    </a>
+    <span class="file-info" [title]="current.fileName">
+      {{ current.format }}{{ current.position ? ' · ' + readPercentage() + '%' : '' }}
+    </span>
+  }
+
+  <label class="pick-file" [class.disabled]="isBusy()">
+    <input
+      type="file"
+      class="sr-only"
+      accept=".epub,.pdf,application/epub+zip,application/pdf"
+      [disabled]="isBusy()"
+      (change)="onFileSelected($event)" />
+    @if (uploadPercentage() !== null) {
+      Subiendo… {{ uploadPercentage() }}%
+    } @else {
+      {{ file() ? 'Reemplazar archivo' : 'Subir EPUB o PDF' }}
+    }
+  </label>
+
+  @if (file()) {
+    <button type="button" class="remove-file" [disabled]="isBusy()" (click)="remove()">Quitar archivo</button>
+  }
+</div>
+
+@if (errorMessage()) {
+  <p class="file-error" role="alert">{{ errorMessage() }}</p>
+}

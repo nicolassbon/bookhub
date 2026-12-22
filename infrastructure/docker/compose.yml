@@ -110,6 +110,9 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-bookhub-api-local}
       CATALOG_SERVICE_URL: http://catalog-service:8082
       IDENTITY_SERVICE_URL: http://identity-service:8081
+      LIBRARY_FILES_DIR: /var/lib/bookhub/book-files
+    volumes:
+      - library-book-files:/var/lib/bookhub/book-files
     depends_on:
       library-db:
         condition: service_healthy
@@ -219,5 +222,6 @@ volumes:
   identity-redis-data:
   catalog-db-data:
   library-db-data:
+  library-book-files:
   prometheus-data:
   grafana-data:

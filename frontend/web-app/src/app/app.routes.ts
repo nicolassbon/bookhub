@@ -40,6 +40,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/library/library-list').then(m => m.LibraryListComponent)
   },
   {
+    path: 'library/:entryId/read',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/reader/reader').then(m => m.ReaderComponent)
+  },
+  {
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () => import('./features/profile/profile').then(m => m.ProfileComponent)

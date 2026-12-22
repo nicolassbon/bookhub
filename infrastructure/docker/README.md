@@ -82,7 +82,7 @@ Stop and remove containers:
 docker compose -f compose.yml -f compose.dev.yml down
 ```
 
-Stop and remove containers + DB volumes:
+Stop and remove containers and volumes, including the databases and the uploaded books:
 
 ```bash
 docker compose -f compose.yml -f compose.dev.yml down -v

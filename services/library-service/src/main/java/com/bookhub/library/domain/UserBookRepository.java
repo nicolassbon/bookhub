@@ -11,6 +11,9 @@ public interface UserBookRepository {
 
   Optional<UserBook> findById(UUID id);
 
+  /** Same as {@link #findById}, holding the entry until the transaction ends. */
+  Optional<UserBook> findByIdForUpdate(UUID id);
+
   Optional<UserBook> findByUserIdAndBookId(UUID userId, UUID bookId);
 
   List<UserBook> findByUserId(UUID userId);
