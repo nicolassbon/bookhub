@@ -17,7 +17,7 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: ${FLYWAY_ENABLED:true}
-    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/catalog}
 
 server:
   port: ${SERVER_PORT:8082}
@@ -68,12 +68,13 @@ jwt:
     public-key: ${JWT_RSA_PUBLIC_KEY}
 
 catalog:
-  # OpenLibrary timeouts and circuit-open states return degraded or empty search results.
+  # Searches ask OpenLibrary only when the catalog has no match. Timeouts and circuit-open states
+  # return degraded or empty results.
   providers:
     openlibrary:
       enabled: ${CATALOG_OPENLIBRARY_ENABLED:true}
       url: ${CATALOG_OPENLIBRARY_URL:https://openlibrary.org}
-      timeout-ms: ${CATALOG_OPENLIBRARY_TIMEOUT_MS:2000}
+      timeout-ms: ${CATALOG_OPENLIBRARY_TIMEOUT_MS:5000}
       circuit-breaker:
         name: ${CATALOG_OPENLIBRARY_CIRCUIT_BREAKER_NAME:openLibrary}
         sliding-window-size: ${CATALOG_OPENLIBRARY_CIRCUIT_BREAKER_SLIDING_WINDOW_SIZE:10}

@@ -55,7 +55,7 @@ docker compose -f compose.yml -f compose.dev.yml -f compose.demo.yml up --build 
 ```
 
 - Log in as `demo@bookhub.local` with password `DemoPassword123!`.
-- The account has 16 library entries, a yearly goal, and 2 reviews over a catalog of 30 books.
+- The account has 16 library entries, a yearly goal, and 2 reviews. The catalog holds the curated books described in `scripts/catalog/README.md`.
 - Password reset links are written to the log: `docker compose -f compose.yml -f compose.dev.yml logs identity-service | grep DEMO`.
 - Start from empty volumes. If a seeded book was already imported from Open Library under another ID, the existing row wins and the demo library entry points to an ID the catalog does not have.
 - Seeds run on every start while the profile is active, so a deleted demo entry comes back after a restart.
