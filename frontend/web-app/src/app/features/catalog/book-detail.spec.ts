@@ -29,11 +29,11 @@ describe('BookDetailComponent', () => {
     const req1 = httpMock.expectOne('/api/v1/books/b1');
     req1.flush({
       id: 'b1',
-      isbn: '12345',
       title: 'Ficciones',
-      author: 'Jorge Luis Borges',
-      description: 'Cuentos clásicos',
-      pageCount: 200,
+      authorName: 'Jorge Luis Borges',
+      isbn13: '9780802190734',
+      sourceReference: 'OL110971W',
+      coverUrl: null,
       publishedYear: 1944
     });
 
@@ -46,5 +46,6 @@ describe('BookDetailComponent', () => {
 
     expect(screen.getByText('Ficciones')).toBeTruthy();
     expect(screen.getByText('por Jorge Luis Borges')).toBeTruthy();
+    expect(screen.getByText(/9780802190734/)).toBeTruthy();
   });
 });

@@ -15,19 +15,13 @@ describe('GoalsWidgetComponent', () => {
 
     const httpMock = TestBed.inject(HttpTestingController);
     const req = httpMock.expectOne('/api/v1/goals/yearly');
-    req.flush({
-      id: 'g1',
-      userId: 'u1',
-      year: 2026,
-      targetBooks: 12,
-      booksReadCount: 6,
-      percentageAchieved: 50.0,
-      isAchieved: false
-    });
+    req.flush({ goalId: 'g1', year: 2026, targetBooks: 12, completedBooks: 6, status: 'IN_PROGRESS', progressPercentage: 50 });
 
     fixture.detectChanges();
 
-    expect(screen.getByText(/Meta de Lectura 2026/i)).toBeTruthy();
+    expect(screen.getByText(/Meta de Lectura/i)).toBeTruthy();
     expect(screen.getByText('50%')).toBeTruthy();
+    expect(screen.getByText('6 de 12 libros')).toBeTruthy();
+    expect(screen.getByText(/Te faltan 6 libros/)).toBeTruthy();
   });
 });

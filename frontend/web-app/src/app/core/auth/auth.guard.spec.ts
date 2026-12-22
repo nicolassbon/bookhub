@@ -2,18 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { Router, ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { authGuard, guestGuard } from './auth.guard';
 import { SessionStore } from './session.store';
-import { UserResponse } from '../api/contracts/auth';
+import { SessionUser } from '../api/contracts/auth';
 
 describe('Auth Guards', () => {
   let sessionStore: SessionStore;
   let router: Router;
 
-  const mockUser: UserResponse = {
-    id: 'u1',
-    email: 'test@bookhub.local',
+  const mockUser: SessionUser = {
+    userId: 'u1',
+    username: 'tester',
     displayName: 'Tester',
-    role: 'ROLE_USER',
-    createdAt: '2026-07-23T20:00:00Z'
+    role: 'USER'
   };
 
   const dummyRoute = {} as ActivatedRouteSnapshot;

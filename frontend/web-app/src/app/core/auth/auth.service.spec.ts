@@ -40,16 +40,10 @@ describe('AuthService', () => {
 
     req.flush({
       accessToken: 'jwt-token',
-      tokenType: 'Bearer',
-      expiresInSeconds: 3600,
-      user: {
-        id: 'u1',
-        email: 'test@bookhub.local',
-        displayName: 'Tester',
-        role: 'ROLE_USER',
-        createdAt: '2026-07-23T20:00:00Z'
-      }
+      expiresIn: 900,
+      user: { userId: 'u1', username: 'tester', displayName: 'Tester', role: 'USER' }
     });
+    expect(sessionStore.user()?.username).toBe('tester');
   });
 
   it('should send refresh request with credentials', () => {
@@ -63,8 +57,23 @@ describe('AuthService', () => {
 
     req.flush({
       accessToken: 'new-jwt-token',
-      tokenType: 'Bearer',
-      expiresInSeconds: 3600
+      expiresIn: 900,
+      user: { userId: 'u1', username: 'tester', displayName: 'Tester', role: 'USER' }
     });
+  });
+
+  it('should send the username the API requires on registration', () => {
+    service
+      .register({ username: 'tester', email: 'test@bookhub.local', password: 'password123', displayName: 'Tester' })
+      .subscribe();
+
+    const req = httpMock.expectOne('/api/v1/auth/register');
+    expect(req.request.body).toEqual({
+      username: 'tester',
+      email: 'test@bookhub.local',
+      password: 'password123',
+      displayName: 'Tester'
+    });
+    req.flush({ userId: 'u1', username: 'tester', email: 'test@bookhub.local', displayName: 'Tester', role: 'USER' });
   });
 });

@@ -27,18 +27,18 @@
   } @else if (goal()) {
     <div class="goal-progress-body">
       <div class="goal-stats">
-        <span class="count">{{ goal()!.booksReadCount }} de {{ goal()!.targetBooks }} libros</span>
-        <span class="percentage">{{ goal()!.percentageAchieved }}%</span>
+        <span class="count">{{ goal()!.completedBooks }} de {{ goal()!.targetBooks }} libros</span>
+        <span class="percentage">{{ (goal()!.progressPercentage ?? 0) }}%</span>
       </div>
 
       <div class="progress-bar">
-        <div class="progress-fill" [style.width.%]="goal()!.percentageAchieved"></div>
+        <div class="progress-fill" [style.width.%]="(goal()!.progressPercentage ?? 0)"></div>
       </div>
 
-      @if (goal()!.isAchieved) {
+      @if (goal()!.status === 'ACHIEVED') {
         <p class="congrats-banner">🎉 ¡Felicitaciones! Cumpliste tu meta de lectura del año.</p>
       } @else {
-        <p class="goal-subtext">¡Seguí así! Te faltan {{ goal()!.targetBooks - goal()!.booksReadCount }} libros para cumplir tu objetivo.</p>
+        <p class="goal-subtext">¡Seguí así! Te faltan {{ goal()!.targetBooks - goal()!.completedBooks }} libros para cumplir tu objetivo.</p>
       }
     </div>
   } @else {

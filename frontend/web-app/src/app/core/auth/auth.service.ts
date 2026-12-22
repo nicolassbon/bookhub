@@ -5,11 +5,11 @@ import {
   LoginRequest, 
   LoginResponse, 
   RegisterRequest, 
-  UserResponse, 
-  RefreshTokenResponse, 
+  RegisterResponse, 
   ForgotPasswordRequest, 
   ResetPasswordRequest 
 } from '../api/contracts/auth';
+import { UserProfileResponse } from '../api/contracts/profile';
 import { SessionStore } from './session.store';
 
 @Injectable({
@@ -29,13 +29,12 @@ export class AuthService {
     );
   }
 
-  register(email: string, password: string, displayName: string): Observable<UserResponse> {
-    const body: RegisterRequest = { email, password, displayName };
-    return this.http.post<UserResponse>(`${this.baseUrl}/auth/register`, body);
+  register(request: RegisterRequest): Observable<RegisterResponse> {
+    return this.http.post<RegisterResponse>(`${this.baseUrl}/auth/register`, request);
   }
 
-  refreshToken(): Observable<RefreshTokenResponse> {
-    return this.http.post<RefreshTokenResponse>(`${this.baseUrl}/auth/refresh`, {}, { withCredentials: true }).pipe(
+  refreshToken(): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.baseUrl}/auth/refresh`, {}, { withCredentials: true }).pipe(
       tap(res => {
         this.sessionStore.setAccessToken(res.accessToken);
       })
@@ -50,8 +49,8 @@ export class AuthService {
     );
   }
 
-  getCurrentUser(): Observable<UserResponse> {
-    return this.http.get<UserResponse>(`${this.baseUrl}/users/me`).pipe(
+  getCurrentUser(): Observable<UserProfileResponse> {
+    return this.http.get<UserProfileResponse>(`${this.baseUrl}/users/me`).pipe(
       tap(user => {
         this.sessionStore.setUser(user);
       })

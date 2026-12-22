@@ -20,6 +20,7 @@ export class RegisterComponent {
   readonly errorMessage = signal<string | null>(null);
 
   readonly registerForm = this.fb.group({
+    username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]],
     displayName: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]]
@@ -36,9 +37,14 @@ export class RegisterComponent {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    const { email, password, displayName } = this.registerForm.getRawValue();
+    const { username, email, password, displayName } = this.registerForm.getRawValue();
 
-    this.authService.register(email!, password!, displayName!).subscribe({
+    this.authService.register({
+      username: username!,
+      email: email!,
+      password: password!,
+      displayName: displayName!
+    }).subscribe({
       next: () => {
         this.isLoading.set(false);
         this.router.navigate(['/login'], { queryParams: { registered: 'true' } });
@@ -46,8 +52,8 @@ export class RegisterComponent {
       error: err => {
         this.isLoading.set(false);
         const normalized = normalizeHttpError(err);
-        if (normalized.code === 'USER_ALREADY_EXISTS') {
-          this.errorMessage.set('Ya existe una cuenta registrada con este correo electrónico.');
+        if (normalized.code === 'DUPLICATE_RESOURCE') {
+          this.errorMessage.set('Ese correo electrónico o nombre de usuario ya está en uso.');
         } else {
           this.errorMessage.set(normalized.message);
         }

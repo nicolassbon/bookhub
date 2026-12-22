@@ -2,7 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ProfileService } from '../../core/services/profile.service';
 import { SessionStore } from '../../core/auth/session.store';
-import { UserResponse } from '../../core/api/contracts/auth';
+import { UserProfileResponse } from '../../core/api/contracts/profile';
 import { LoadingStateComponent } from '../shared/components/loading';
 import { normalizeHttpError } from '../../core/api/error-normalizer';
 
@@ -18,7 +18,7 @@ export class ProfileComponent implements OnInit {
   private readonly profileService = inject(ProfileService);
   private readonly sessionStore = inject(SessionStore);
 
-  readonly user = signal<UserResponse | null>(null);
+  readonly user = signal<UserProfileResponse | null>(null);
   readonly isLoading = signal(true);
   readonly isSaving = signal(false);
   readonly successMessage = signal<string | null>(null);

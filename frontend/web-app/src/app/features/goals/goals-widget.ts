@@ -44,7 +44,7 @@ export class GoalsWidgetComponent implements OnInit {
     this.isSaving.set(true);
     const target = this.goalForm.get('targetBooks')?.value!;
 
-    this.goalsService.setYearlyGoal(target).subscribe({
+    this.goalsService.setYearlyGoal(this.currentYear, target).subscribe({
       next: updated => {
         this.goal.set(updated);
         this.isSaving.set(false);

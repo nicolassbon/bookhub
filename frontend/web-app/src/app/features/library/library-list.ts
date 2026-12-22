@@ -2,7 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LibraryService } from '../../core/services/library.service';
-import { UserBookResponse, ReadingState } from '../../core/api/contracts/library';
+import { LibraryEntryResponse, ReadingState } from '../../core/api/contracts/library';
 import { LoadingStateComponent } from '../shared/components/loading';
 import { EmptyStateComponent } from '../shared/components/empty';
 import { ErrorStateComponent } from '../shared/components/error';
@@ -24,7 +24,7 @@ import { normalizeHttpError } from '../../core/api/error-normalizer';
 export class LibraryListComponent implements OnInit {
   private readonly libraryService = inject(LibraryService);
 
-  readonly userBooks = signal<UserBookResponse[]>([]);
+  readonly userBooks = signal<LibraryEntryResponse[]>([]);
   readonly isLoading = signal(true);
   readonly errorMessage = signal<string | null>(null);
   readonly activeFilter = signal<ReadingState | null>(null);
@@ -63,8 +63,16 @@ export class LibraryListComponent implements OnInit {
 
     this.libraryService.updateReadingProgress(entryId, page).subscribe({
       next: updated => {
-        this.userBooks.update(list => 
-          list.map(item => item.id === entryId ? updated : item)
+        this.userBooks.update(list =>
+          list.map(item =>
+            item.entryId === entryId
+              ? {
+                  ...item,
+                  state: updated.readingState,
+                  progress: { pagesRead: updated.pagesRead, percentage: updated.completionPercentage }
+                }
+              : item
+          )
         );
       },
       error: err => {

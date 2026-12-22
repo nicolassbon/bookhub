@@ -1,9 +1,10 @@
 export interface NotificationResponse {
   id: string;
-  userId: string;
-  type: string;
+  type: 'SYSTEM' | 'GOAL_PROGRESS' | 'GOAL_ACHIEVED' | 'REVIEW_CREATED';
   title: string;
   message: string;
-  read: boolean;
+  payload: string | null;
+  status: 'UNREAD' | 'READ';
   createdAt: string;
+  readAt: string | null;
 }

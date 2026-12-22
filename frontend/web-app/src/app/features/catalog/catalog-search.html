@@ -22,6 +22,12 @@
     [message]="errorMessage()!" 
     (retry)="loadBooks()">
   </app-error-state>
+} @else if (isQueryTooShort()) {
+  <app-empty-state 
+    title="Seguí escribiendo" 
+    description="Ingresá al menos 2 caracteres para buscar en el catálogo." 
+    icon="🔍">
+  </app-empty-state>
 } @else if (books().length === 0) {
   <app-empty-state 
     title="Sin resultados" 
@@ -43,10 +49,7 @@
         </div>
         <div class="book-info">
           <h3 class="book-title">{{ book.title }}</h3>
-          <p class="book-author">por {{ book.author }}</p>
-          @if (book.publishedYear) {
-            <span class="book-year">{{ book.publishedYear }}</span>
-          }
+          <p class="book-author">por {{ book.authorName || 'autor desconocido' }}</p>
         </div>
       </a>
     }

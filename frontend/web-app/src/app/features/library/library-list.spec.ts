@@ -19,20 +19,33 @@ describe('LibraryListComponent', () => {
     const req = httpMock.expectOne('/api/v1/library/me/books');
     req.flush([
       {
-        id: 'ub1',
+        entryId: 'e1',
         userId: 'u1',
         bookId: 'b1',
-        book: { id: 'b1', isbn: '123', title: 'Rayuela', author: 'Julio Cortázar', description: '', pageCount: 600 },
+        book: { title: 'Rayuela', coverUrl: null, pageCount: 600 },
         state: 'READING',
-        currentPage: 150,
-        totalPages: 600,
-        percentageCompleted: 25.0
+        progress: { pagesRead: 150, percentage: 25 },
+        startedAt: null,
+        finishedAt: null,
+        addedAt: '2026-07-23T20:00:00Z'
       }
     ]);
 
     fixture.detectChanges();
 
     expect(screen.getByRole('tab', { name: 'Todos' })).toBeTruthy();
+    expect(screen.getByText('Rayuela').getAttribute('href')).toBe('/catalog/books/b1');
+    expect(screen.getByText('25%')).toBeTruthy();
+    expect(screen.getByText('Página 150 de 600')).toBeTruthy();
+
+    fixture.componentInstance.updateProgress('e1', '300');
+    httpMock
+      .expectOne('/api/v1/library/books/e1/progress')
+      .flush({ entryId: 'e1', pagesRead: 300, completionPercentage: 50, readingState: 'READING' });
+    fixture.detectChanges();
+
     expect(screen.getByText('Rayuela')).toBeTruthy();
+    expect(screen.getByText('50%')).toBeTruthy();
+    expect(screen.getByText('Página 300 de 600')).toBeTruthy();
   });
 });

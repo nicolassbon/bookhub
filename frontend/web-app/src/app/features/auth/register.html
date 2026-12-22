@@ -10,6 +10,20 @@
 
   <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
     <div class="form-group">
+      <label for="username">Nombre de Usuario</label>
+      <input 
+        id="username" 
+        type="text" 
+        formControlName="username" 
+        placeholder="nico_lee"
+        autocomplete="username"
+        [class.invalid]="isFieldInvalid('username')" />
+      @if (isFieldInvalid('username')) {
+        <span class="field-error">El nombre de usuario debe tener entre 3 y 50 caracteres.</span>
+      }
+    </div>
+
+    <div class="form-group">
       <label for="displayName">Nombre Visible</label>
       <input 
         id="displayName" 

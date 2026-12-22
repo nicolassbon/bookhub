@@ -55,23 +55,15 @@
 
       <div class="info-section">
         <h1 class="book-title">{{ book()!.title }}</h1>
-        <h2 class="book-author">por {{ book()!.author }}</h2>
+        <h2 class="book-author">por {{ book()!.authorName || 'autor desconocido' }}</h2>
 
         <div class="meta-row">
           @if (book()!.publishedYear) {
             <span class="meta-badge">📅 {{ book()!.publishedYear }}</span>
           }
-          @if (book()!.pageCount) {
-            <span class="meta-badge">📄 {{ book()!.pageCount }} páginas</span>
+          @if (book()!.isbn13) {
+            <span class="meta-badge">🏷️ ISBN: {{ book()!.isbn13 }}</span>
           }
-          @if (book()!.isbn) {
-            <span class="meta-badge">🏷️ ISBN: {{ book()!.isbn }}</span>
-          }
-        </div>
-
-        <div class="description-box">
-          <h3>Sinopsis</h3>
-          <p>{{ book()!.description || 'Sin descripción disponible.' }}</p>
         </div>
 
         <app-book-reviews [bookId]="book()!.id"></app-book-reviews>

@@ -34,8 +34,8 @@ export class NotificationsComponent implements OnInit {
 
   markAsRead(id: string) {
     this.notificationsService.markAsRead(id).subscribe({
-      next: updated => {
-        this.notifications.update(list => list.map(n => n.id === id ? updated : n));
+      next: () => {
+        this.notifications.update(list => list.map(n => n.id === id ? { ...n, status: 'READ' } : n));
       }
     });
   }

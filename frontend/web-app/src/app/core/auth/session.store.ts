@@ -1,17 +1,17 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { UserResponse } from '../api/contracts/auth';
+import { SessionUser } from '../api/contracts/auth';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SessionStore {
   readonly accessToken = signal<string | null>(null);
-  readonly user = signal<UserResponse | null>(null);
+  readonly user = signal<SessionUser | null>(null);
   readonly isInitialized = signal<boolean>(false);
 
   readonly isAuthenticated = computed(() => this.accessToken() !== null);
 
-  setSession(token: string, user: UserResponse) {
+  setSession(token: string, user: SessionUser) {
     this.accessToken.set(token);
     this.user.set(user);
     this.isInitialized.set(true);
@@ -21,7 +21,7 @@ export class SessionStore {
     this.accessToken.set(token);
   }
 
-  setUser(user: UserResponse) {
+  setUser(user: SessionUser) {
     this.user.set(user);
   }
 

@@ -54,7 +54,7 @@
   </app-empty-state>
 } @else {
   <div class="library-grid">
-    @for (item of userBooks(); track item.id) {
+    @for (item of userBooks(); track item.entryId) {
       <div class="library-item-card">
         <div class="item-cover">
           @if (item.book.coverUrl) {
@@ -66,21 +66,20 @@
 
         <div class="item-content">
           <div class="item-header">
-            <a [routerLink]="['/catalog/books', item.book.id]" class="item-title">
+            <a [routerLink]="['/catalog/books', item.bookId]" class="item-title">
               {{ item.book.title }}
             </a>
-            <span class="item-author">por {{ item.book.author }}</span>
           </div>
 
           <div class="progress-section">
             <div class="progress-labels">
               <span>Progreso de lectura</span>
-              <span class="percentage">{{ item.percentageCompleted }}%</span>
+              <span class="percentage">{{ item.progress.percentage ?? 0 }}%</span>
             </div>
             <div class="progress-bar">
-              <div class="progress-fill" [style.width.%]="item.percentageCompleted"></div>
+              <div class="progress-fill" [style.width.%]="item.progress.percentage ?? 0"></div>
             </div>
-            <span class="pages-text">Página {{ item.currentPage }} de {{ item.totalPages || item.book.pageCount }}</span>
+            <span class="pages-text">Página {{ item.progress.pagesRead }}{{ item.book.pageCount ? ' de ' + item.book.pageCount : '' }}</span>
           </div>
 
           <div class="update-progress-row">
@@ -88,13 +87,13 @@
               #pageInput 
               type="number" 
               min="0" 
-              [max]="item.totalPages || item.book.pageCount" 
-              [value]="item.currentPage" 
+              [max]="item.book.pageCount" 
+              [value]="item.progress.pagesRead" 
               placeholder="Pág" />
             <button 
               type="button" 
               class="btn-update" 
-              (click)="updateProgress(item.id, pageInput.value)">
+              (click)="updateProgress(item.entryId, pageInput.value)">
               Actualizar
             </button>
           </div>

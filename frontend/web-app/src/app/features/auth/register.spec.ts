@@ -15,6 +15,7 @@ describe('RegisterComponent', () => {
     });
 
     expect(screen.getByText('Crear una Cuenta en BookHub')).toBeTruthy();
+    expect(screen.getByLabelText(/Nombre de Usuario/i)).toBeTruthy();
     expect(screen.getByLabelText(/Nombre Visible/i)).toBeTruthy();
     expect(screen.getByLabelText(/Correo Electrónico/i)).toBeTruthy();
     expect(screen.getByLabelText(/Contraseña/i)).toBeTruthy();

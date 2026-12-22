@@ -3,7 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CatalogService } from '../../core/services/catalog.service';
 import { LibraryService } from '../../core/services/library.service';
 import { SessionStore } from '../../core/auth/session.store';
-import { BookResponse } from '../../core/api/contracts/catalog';
+import { BookDetail } from '../../core/api/contracts/catalog';
 import { ReadingState } from '../../core/api/contracts/library';
 import { LoadingStateComponent } from '../shared/components/loading';
 import { ErrorStateComponent } from '../shared/components/error';
@@ -24,7 +24,7 @@ export class BookDetailComponent implements OnInit {
   private readonly libraryService = inject(LibraryService);
   private readonly sessionStore = inject(SessionStore);
 
-  readonly book = signal<BookResponse | null>(null);
+  readonly book = signal<BookDetail | null>(null);
   readonly isLoading = signal(true);
   readonly isAdding = signal(false);
   readonly errorMessage = signal<string | null>(null);

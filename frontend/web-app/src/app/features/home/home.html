@@ -24,11 +24,13 @@
   <section class="featured-section">
     <div class="section-header">
       <h2>Libros Destacados</h2>
-      <a routerLink="/catalog" class="see-all-link">Ver todo el catálogo →</a>
+      <a routerLink="/catalog" class="see-all-link">Explorar el catálogo →</a>
     </div>
 
     @if (isLoading()) {
       <app-loading-state message="Cargando recomendaciones..."></app-loading-state>
+    } @else if (featuredBooks().length === 0) {
+      <p>No pudimos cargar libros destacados en este momento.</p>
     } @else {
       <div class="featured-grid">
         @for (book of featuredBooks(); track book.id) {
@@ -42,7 +44,7 @@
             </div>
             <div class="card-info">
               <h3 class="title">{{ book.title }}</h3>
-              <p class="author">por {{ book.author }}</p>
+              <p class="author">por {{ book.authorName || 'autor desconocido' }}</p>
             </div>
           </a>
         }
