@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ManageYearlyGoalService {
 
   private final YearlyGoalRepository yearlyGoalRepository;
+  private final YearlyGoalProgressService yearlyGoalProgressService;
 
   @Transactional
   public YearlyGoal execute(final UUID userId, final int year, final int targetBooks) {
@@ -37,6 +38,8 @@ public class ManageYearlyGoalService {
                   year,
                   targetBooks);
               final YearlyGoal newGoal = YearlyGoal.create(userId, year, targetBooks);
+              newGoal.recordCompletedBooks(
+                  yearlyGoalProgressService.countFinishedBooks(userId, year));
               return yearlyGoalRepository.save(newGoal);
             });
   }

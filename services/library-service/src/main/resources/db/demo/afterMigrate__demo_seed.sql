@@ -74,7 +74,12 @@ SELECT
           AND EXTRACT(YEAR FROM finished_at AT TIME ZONE 'UTC') = seed_year.year
     )
 FROM (SELECT EXTRACT(YEAR FROM now() AT TIME ZONE 'UTC')::int AS year) AS seed_year
-ON CONFLICT DO NOTHING;
+ON CONFLICT (user_id, year) DO UPDATE SET
+    completed_books = EXCLUDED.completed_books,
+    status = CASE
+        WHEN EXCLUDED.completed_books >= yearly_goals.target_books THEN 'ACHIEVED'
+        ELSE 'IN_PROGRESS'
+    END;
 
 -- Reviews: only for finished books, as the API requires.
 INSERT INTO reviews (user_id, book_id, rating, content)

@@ -2,8 +2,10 @@ package com.bookhub.library.application;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.bookhub.library.application.error.LibraryEntryNotFoundException;
@@ -16,6 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -29,6 +32,7 @@ class DeleteLibraryEntryServiceTest {
   private static final UUID BOOK_ID = UUID.fromString("00000000-0000-0000-0000-000000000003");
 
   @Mock private UserBookRepository userBookRepository;
+  @Mock private YearlyGoalProgressService yearlyGoalProgressService;
 
   @InjectMocks private DeleteLibraryEntryService service;
 
@@ -39,6 +43,20 @@ class DeleteLibraryEntryServiceTest {
     service.execute(OWNER_ID, ENTRY_ID);
 
     verify(userBookRepository).deleteById(ENTRY_ID);
+    verifyNoInteractions(yearlyGoalProgressService);
+  }
+
+  @Test
+  void shouldRecalculateGoalAfterDeletingAFinishedEntry() {
+    final UserBook entry = ownedEntry();
+    entry.updateState(ReadingState.READ);
+    when(userBookRepository.findById(ENTRY_ID)).thenReturn(Optional.of(entry));
+
+    service.execute(OWNER_ID, ENTRY_ID);
+
+    final InOrder inOrder = inOrder(userBookRepository, yearlyGoalProgressService);
+    inOrder.verify(userBookRepository).deleteById(ENTRY_ID);
+    inOrder.verify(yearlyGoalProgressService).recalculate(OWNER_ID, entry.getFinishedAt());
   }
 
   @Test

@@ -1,7 +1,7 @@
 package com.bookhub.library.application;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -33,7 +33,7 @@ class UpdateReadingStateServiceTest {
   @InjectMocks private UpdateReadingStateService service;
 
   @Test
-  void shouldForwardPreviousFinishedAtWhenStateChangesToReadAgain() {
+  void shouldRecalculateGoalWithTheNewFinishedAtWhenBookIsCompletedAgain() {
     final Instant previousFinishedAt = Instant.parse("2026-03-20T10:00:00Z");
     final UserBook userBook =
         UserBook.rehydrate(
@@ -51,13 +51,11 @@ class UpdateReadingStateServiceTest {
 
     when(userBookRepository.findById(ENTRY_ID)).thenReturn(Optional.of(userBook));
     when(userBookRepository.save(userBook)).thenReturn(userBook);
-    when(yearlyGoalProgressService.onBookCompleted(any(), any(), any(), any()))
-        .thenReturn(Optional.empty());
+    when(yearlyGoalProgressService.recalculate(any(), any())).thenReturn(Optional.empty());
 
     service.execute(USER_ID, ENTRY_ID, ReadingState.READ);
 
-    verify(yearlyGoalProgressService)
-        .onBookCompleted(
-            eq(USER_ID), eq(CATALOG_BOOK_ID), eq(previousFinishedAt), any(Instant.class));
+    assertThat(userBook.getFinishedAt()).isAfter(previousFinishedAt);
+    verify(yearlyGoalProgressService).recalculate(USER_ID, userBook.getFinishedAt());
   }
 }

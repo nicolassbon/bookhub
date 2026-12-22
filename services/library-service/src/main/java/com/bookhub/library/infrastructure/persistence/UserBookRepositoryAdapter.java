@@ -66,6 +66,13 @@ public class UserBookRepositoryAdapter implements UserBookRepository {
   }
 
   @Override
+  public long countByUserIdAndFinishedBetween(
+      final UUID userId, final Instant from, final Instant toExclusive) {
+    return jpaUserBookRepository.countByUserIdAndFinishedAtGreaterThanEqualAndFinishedAtLessThan(
+        userId, from, toExclusive);
+  }
+
+  @Override
   public long countByUserId(final UUID userId) {
     return jpaUserBookRepository.countByUserId(userId);
   }

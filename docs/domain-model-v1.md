@@ -271,7 +271,7 @@ Represents the user's reading goal for a specific year.
 
 - create goal
 - update target
-- increment progress
+- recalculate progress from finished UserBooks
 - mark achieved
 
 ### Invariants

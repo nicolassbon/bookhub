@@ -19,6 +19,9 @@ public interface JpaUserBookRepository extends JpaRepository<UserBookEntity, UUI
   List<UserBookEntity> findByUserIdAndFinishedAtGreaterThanEqualAndFinishedAtLessThan(
       UUID userId, Instant from, Instant toExclusive);
 
+  long countByUserIdAndFinishedAtGreaterThanEqualAndFinishedAtLessThan(
+      UUID userId, Instant from, Instant toExclusive);
+
   long countByUserId(UUID userId);
 
   long countByUserIdAndState(UUID userId, ReadingState state);

@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class DeleteLibraryEntryService {
 
   private final UserBookRepository userBookRepository;
+  private final YearlyGoalProgressService yearlyGoalProgressService;
 
   @Transactional
   public void execute(final UUID userId, final UUID entryId) {
@@ -31,5 +32,8 @@ public class DeleteLibraryEntryService {
 
     log.info("Deleting library entry entryId={} userId={}", entryId, userId);
     userBookRepository.deleteById(entryId);
+    if (userBook.getFinishedAt() != null) {
+      yearlyGoalProgressService.recalculate(userId, userBook.getFinishedAt());
+    }
   }
 }

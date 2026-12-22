@@ -627,8 +627,8 @@ The response MUST use the persisted book snapshot (`title`, `coverUrl`, `pageCou
 Permanently removes a UserBook owned by the authenticated user.
 
 - Reviews are kept: a Review belongs to the user and the Catalog Book, not to the Library Entry.
-- Yearly Goal progress is not reverted: it records completions that already happened.
-- The same Catalog Book can be added again later as a new entry. Known limitation: finishing that new entry counts again towards the Yearly Goal, even within the same year.
+- Deleting a finished entry recalculates the Yearly Goal of the year in which it was finished, so progress can go down and an achieved goal can return to `IN_PROGRESS`.
+- The same Catalog Book can be added again later as a new entry.
 
 **Response — 204 No Content**
 
@@ -716,6 +716,10 @@ Creates or updates the current user's opt-in Yearly Goal for a specific calendar
 Returns the current user's yearly goal and progress.
 
 Goal progress is measured only by completed `UserBook` records within the requested calendar year. Repeated completion of the same `Catalog Book` only counts again when it happens in a different calendar year.
+
+Progress is the number of UserBooks whose latest `finishedAt` falls within that UTC calendar year. It is recalculated when a book is finished, when a finished entry is deleted, and when the goal is created, and it can exceed `targetBooks`.
+
+A UserBook keeps only its latest `finishedAt`. When a book is finished again in a later year, the earlier year keeps its stored count until that year is recalculated.
 
 ### Reviews
 

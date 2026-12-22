@@ -1,10 +1,10 @@
 package com.bookhub.library.application;
 
+import com.bookhub.library.domain.UserBookRepository;
 import com.bookhub.library.domain.YearlyGoal;
 import com.bookhub.library.domain.YearlyGoalRepository;
 import java.time.Instant;
 import java.time.Year;
-import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -17,50 +17,33 @@ import org.springframework.stereotype.Service;
 public class YearlyGoalProgressService {
 
   private final YearlyGoalRepository yearlyGoalRepository;
+  private final UserBookRepository userBookRepository;
 
-  public Optional<YearlyGoal> onBookCompleted(
-      final UUID userId,
-      final UUID catalogBookId,
-      final Instant previousFinishedAt,
-      final Instant completedAt) {
-    if (!shouldCountCompletion(previousFinishedAt, completedAt)) {
-      final int completionYear = completedAt.atZone(ZoneOffset.UTC).getYear();
-      log.info(
-          "Skipping duplicate yearly goal increment for same Catalog Book and year userId={} bookId={} year={}",
-          userId,
-          catalogBookId,
-          completionYear);
-      return findGoalByYear(userId, completionYear);
-    }
-
-    final int completionYear = completedAt.atZone(ZoneOffset.UTC).getYear();
-    final Optional<YearlyGoal> goal = findGoalByYear(userId, completionYear);
+  /**
+   * Recounts the goal of the year in which a book was finished. Call it after storing or removing
+   * that completion.
+   */
+  public Optional<YearlyGoal> recalculate(final UUID userId, final Instant finishedAt) {
+    final int year = UtcYear.of(finishedAt);
+    final Optional<YearlyGoal> goal = yearlyGoalRepository.findByUserIdAndYear(userId, year);
     goal.ifPresent(
         g -> {
-          g.incrementProgress();
+          g.recordCompletedBooks(countFinishedBooks(userId, year));
           yearlyGoalRepository.save(g);
           log.info(
-              "Goal progress incremented userId={} year={} completed={}/{}",
+              "Goal progress recalculated userId={} year={} completed={}/{}",
               userId,
-              completionYear,
+              year,
               g.getCompletedBooks(),
               g.getTargetBooks());
         });
     return goal;
   }
 
-  private Optional<YearlyGoal> findGoalByYear(final UUID userId, final int year) {
-    return yearlyGoalRepository.findByUserIdAndYear(userId, year);
-  }
-
-  private boolean shouldCountCompletion(
-      final Instant previousFinishedAt, final Instant completedAt) {
-    if (previousFinishedAt == null) {
-      return true;
-    }
-    final int previousYear = previousFinishedAt.atZone(ZoneOffset.UTC).getYear();
-    final int completionYear = completedAt.atZone(ZoneOffset.UTC).getYear();
-    return previousYear != completionYear;
+  public int countFinishedBooks(final UUID userId, final int year) {
+    return Math.toIntExact(
+        userBookRepository.countByUserIdAndFinishedBetween(
+            userId, UtcYear.startOf(year), UtcYear.startOf(year + 1)));
   }
 
   public Optional<YearlyGoal> findCurrentGoal(final UUID userId) {

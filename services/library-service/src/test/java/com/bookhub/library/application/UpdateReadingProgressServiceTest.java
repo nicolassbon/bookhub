@@ -1,7 +1,6 @@
 package com.bookhub.library.application;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -32,7 +31,7 @@ class UpdateReadingProgressServiceTest {
   @InjectMocks private UpdateReadingProgressService service;
 
   @Test
-  void shouldForwardPreviousFinishedAtWhenCatalogBookIsCompletedAgain() {
+  void shouldRecalculateGoalWithTheNewFinishedAtWhenBookIsCompletedAgain() {
     final Instant previousFinishedAt = Instant.parse("2026-02-15T10:00:00Z");
     final UserBook userBook =
         UserBook.rehydrate(
@@ -53,8 +52,7 @@ class UpdateReadingProgressServiceTest {
 
     service.execute(USER_ID, ENTRY_ID, 100);
 
-    verify(yearlyGoalProgressService)
-        .onBookCompleted(
-            eq(USER_ID), eq(CATALOG_BOOK_ID), eq(previousFinishedAt), any(Instant.class));
+    assertThat(userBook.getFinishedAt()).isAfter(previousFinishedAt);
+    verify(yearlyGoalProgressService).recalculate(USER_ID, userBook.getFinishedAt());
   }
 }

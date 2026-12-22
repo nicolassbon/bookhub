@@ -2,6 +2,7 @@ package com.bookhub.library.demo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.bookhub.library.application.DeleteLibraryEntryService;
 import com.bookhub.library.application.GetReviewService;
 import com.bookhub.library.application.GetUserLibraryService;
 import com.bookhub.library.application.GetYearlyGoalService;
@@ -44,6 +45,7 @@ class DemoSeedIntegrationTest {
   }
 
   @Autowired private GetUserLibraryService getUserLibraryService;
+  @Autowired private DeleteLibraryEntryService deleteLibraryEntryService;
   @Autowired private GetYearlyGoalService getYearlyGoalService;
   @Autowired private GetReviewService getReviewService;
   @Autowired private Flyway flyway;
@@ -85,6 +87,21 @@ class DemoSeedIntegrationTest {
   }
 
   @Test
+  void shouldKeepGoalInSyncWhenMigratingRestoresADeletedFinishedEntry() {
+    final int currentYear = Year.now(ZoneOffset.UTC).getValue();
+    final UserBook finished =
+        getUserLibraryService
+            .getLibraryEntriesByFinishedYear(DEMO_USER_ID, currentYear, ReadingState.READ)
+            .getFirst();
+    deleteLibraryEntryService.execute(DEMO_USER_ID, finished.getId());
+    assertThat(completedBooks(currentYear)).isEqualTo(5);
+
+    flyway.migrate();
+
+    assertThat(completedBooks(currentYear)).isEqualTo(6);
+  }
+
+  @Test
   void databaseSeededWithDemoStillValidatesWithoutTheProfile() {
     final Flyway withoutDemo =
         Flyway.configure()
@@ -93,6 +110,10 @@ class DemoSeedIntegrationTest {
             .load();
 
     assertThat(withoutDemo.validateWithResult().validationSuccessful).isTrue();
+  }
+
+  private int completedBooks(final int year) {
+    return getYearlyGoalService.execute(DEMO_USER_ID, year).orElseThrow().getCompletedBooks();
   }
 
   private Integer count(final String table) {

@@ -5,9 +5,6 @@ import com.bookhub.library.application.error.LibraryEntryOwnershipException;
 import com.bookhub.library.domain.ReadingState;
 import com.bookhub.library.domain.UserBook;
 import com.bookhub.library.domain.UserBookRepository;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +41,7 @@ public class GetUserLibraryService {
 
     return userBookRepository
         .findByUserIdAndFinishedBetween(
-            userId, startOfYear(finishedYear), startOfYear(finishedYear + 1))
+            userId, UtcYear.startOf(finishedYear), UtcYear.startOf(finishedYear + 1))
         .stream()
         .filter(entry -> state == null || entry.getState() == state)
         .toList();
@@ -73,10 +70,6 @@ public class GetUserLibraryService {
     final long reading = userBookRepository.countByUserIdAndState(userId, ReadingState.READING);
     final long read = userBookRepository.countByUserIdAndState(userId, ReadingState.READ);
     return new LibrarySummary(total, wantToRead, reading, read);
-  }
-
-  private static Instant startOfYear(final int year) {
-    return LocalDate.of(year, 1, 1).atStartOfDay(ZoneOffset.UTC).toInstant();
   }
 
   public record LibrarySummary(long total, long wantToRead, long reading, long read) {}

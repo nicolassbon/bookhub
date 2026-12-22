@@ -19,6 +19,8 @@ public interface UserBookRepository {
 
   List<UserBook> findByUserIdAndFinishedBetween(UUID userId, Instant from, Instant toExclusive);
 
+  long countByUserIdAndFinishedBetween(UUID userId, Instant from, Instant toExclusive);
+
   long countByUserId(UUID userId);
 
   long countByUserIdAndState(UUID userId, ReadingState state);
