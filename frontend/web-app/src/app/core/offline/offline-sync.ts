@@ -38,10 +38,11 @@ export class OfflineSync {
     } else if (this.sessionStore.isOffline()) {
       try {
         await firstValueFrom(this.authService.refreshToken());
-        await this.syncAndRefresh();
       } catch (error) {
         if (!isConnectionError(error)) this.sessionStore.clearSession();
+        return;
       }
+      await this.syncAndRefresh();
     }
   }
 
@@ -51,8 +52,11 @@ export class OfflineSync {
     if (this.revision() === before) this.revision.update(revision => revision + 1);
   }
 
+  /** A failed sync keeps the positions pending for the next one; it never ends the session. */
   sync(): Promise<void> {
-    this.running ??= this.sendPending().finally(() => (this.running = null));
+    this.running ??= this.sendPending()
+      .catch(error => console.error('Could not send the reading positions', error))
+      .finally(() => (this.running = null));
     return this.running;
   }
 

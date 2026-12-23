@@ -38,7 +38,10 @@ describe('OfflineSync', () => {
       isSynced: false
     });
   });
-  afterEach(() => restore());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    restore();
+  });
 
   const request = (method: string, url: string) => vi.waitFor(() => http.expectOne({ method, url }));
 
@@ -102,6 +105,24 @@ describe('OfflineSync', () => {
     expect(session.isOffline()).toBe(false);
     // Nothing was sent, but open screens still have to leave the offline view.
     expect(sync.revision()).toBe(1);
+  });
+
+  it('keeps the recovered session when sending what was read fails', async () => {
+    session.accessToken.set(null);
+    vi.spyOn(library, 'clearOtherUsers').mockRejectedValue(new Error('IndexedDB is unavailable'));
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const sync = TestBed.inject(OfflineSync);
+
+    const done = sync.reconnect();
+    (await request('POST', '/api/v1/auth/refresh')).flush({ accessToken: 'fresh', expiresIn: 900, user: READER });
+    await done;
+
+    expect(session.user()).toEqual(READER);
+    expect(session.isAuthenticated()).toBe(true);
+    expect(session.isOffline()).toBe(false);
+    expect(sync.revision()).toBe(1);
+    expect(await library.pendingPositions()).toHaveLength(1);
+    expect(logged).toHaveBeenCalled();
   });
 
   it('renews the session once when the phone wakes up and reconnects at the same time', async () => {

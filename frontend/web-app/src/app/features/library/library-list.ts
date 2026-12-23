@@ -1,4 +1,3 @@
-import { finalize } from 'rxjs';
 import { Component, effect, inject, signal, untracked, OnInit } from '@angular/core';
 import { BookFileResponse } from '../../core/api/contracts/book-files';
 import { isConnectionError } from '../../core/api/connection-error';
@@ -40,7 +39,8 @@ export class LibraryListComponent implements OnInit {
   /** The server could not be reached, so only the books of this device are shown. */
   readonly isShowingDevice = signal(false);
   readonly onDevice = signal<ReadonlySet<string>>(new Set());
-  private isLoadingFiles = false;
+  /** The files of the device replaced those of the server, which were not asked for since. */
+  private needsServerFiles = false;
   readonly missingCovers = signal<ReadonlySet<string>>(new Set());
   readonly files = signal<ReadonlyMap<string, BookFileResponse>>(new Map());
   readonly userBooks = signal<LibraryEntryResponse[]>([]);
@@ -84,7 +84,7 @@ export class LibraryListComponent implements OnInit {
     this.libraryService.getUserBooks(filter).subscribe({
       next: books => {
         // Changing the filter can also bring the server back, while the files are still those of the device.
-        if (this.isShowingDevice() && !this.isLoadingFiles) this.loadFiles();
+        if (this.needsServerFiles) this.loadFiles();
         this.isShowingDevice.set(false);
         this.userBooks.set(books);
         this.isLoading.set(false);
@@ -117,8 +117,8 @@ export class LibraryListComponent implements OnInit {
 
   /** Kept apart from the library itself, which stays usable when the files cannot be listed. */
   private loadFiles() {
-    this.isLoadingFiles = true;
-    this.bookFilesService.getFiles().pipe(finalize(() => (this.isLoadingFiles = false))).subscribe({
+    this.needsServerFiles = false;
+    this.bookFilesService.getFiles().subscribe({
       next: files => {
         this.files.set(new Map(files.map(file => [file.entryId, file])));
         void this.offlineLibrary.keepOnly(files).then(() => this.readDevice());
@@ -139,6 +139,7 @@ export class LibraryListComponent implements OnInit {
     const books = await this.readDevice();
     const filter = this.activeFilter();
     this.isShowingDevice.set(true);
+    this.needsServerFiles = true;
     this.files.set(new Map(books.map(book => [book.entryId, book.file])));
     this.userBooks.set(books.map(book => book.entry).filter(entry => !filter || entry.state === filter));
     this.isLoading.set(false);

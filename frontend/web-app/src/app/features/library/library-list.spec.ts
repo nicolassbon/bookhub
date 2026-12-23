@@ -57,7 +57,7 @@ describe('LibraryListComponent', () => {
     beforeEach(() => (restore = useFakeIndexedDb()));
     afterEach(() => restore());
 
-    it('shows only the books of this device and what works with them', async () => {
+    async function showDeviceView() {
       TestBed.configureTestingModule({
         providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
       });
@@ -71,6 +71,11 @@ describe('LibraryListComponent', () => {
       httpMock.expectOne('/api/v1/library/me/books').error(new ProgressEvent('error'));
       await vi.waitFor(() => expect(fixture.componentInstance.isLoading()).toBe(false));
       fixture.detectChanges();
+      return { fixture, httpMock };
+    }
+
+    it('shows only the books of this device and what works with them', async () => {
+      const { fixture, httpMock } = await showDeviceView();
 
       expect(screen.getByRole('link', { name: 'Leer' }).getAttribute('href')).toBe('/library/e1/read');
       expect(screen.getByText(/En este dispositivo/)).toBeTruthy();
@@ -83,6 +88,32 @@ describe('LibraryListComponent', () => {
       fixture.detectChanges();
 
       expect(screen.getByText('Ficciones')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
+    });
+
+    it('lists the files again when a filter change brings the server back', async () => {
+      const { fixture, httpMock } = await showDeviceView();
+
+      screen.getByRole('tab', { name: /Leyendo/ }).click();
+      httpMock.expectOne('/api/v1/library/me/books?state=READING').flush([entryOf('e1')]);
+      httpMock.expectOne('/api/v1/library/me/files').flush([fileOf('e1')]);
+      fixture.detectChanges();
+
+      httpMock.verify();
+      expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Actualizar' })).toBeTruthy();
+    });
+
+    it('asks for the files once when they fail before the books arrive', async () => {
+      const { fixture, httpMock } = await showDeviceView();
+
+      screen.getByRole('button', { name: 'Reintentar' }).click();
+      const books = httpMock.expectOne('/api/v1/library/me/books');
+      httpMock.expectOne('/api/v1/library/me/files').error(new ProgressEvent('error'));
+      books.flush([entryOf('e1')]);
+      fixture.detectChanges();
+
+      httpMock.verify();
       expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
     });
   });
