@@ -22,6 +22,8 @@ public abstract class PostgreSqlIntegrationTest {
   @DynamicPropertySource
   static void configureDataSource(final DynamicPropertyRegistry registry) {
     SharedPostgreSql.useDatabase(registry, "integration");
+    // Tests empty this directory, so its location must never come from the environment.
+    registry.add("library.files.directory", () -> "target/test-book-files");
   }
 
   @BeforeEach
