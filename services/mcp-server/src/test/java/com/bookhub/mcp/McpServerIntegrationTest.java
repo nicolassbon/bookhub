@@ -38,11 +38,16 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.logging.LogLevel;
+import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalManagementPort;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -56,8 +61,9 @@ import org.springframework.test.context.DynamicPropertySource;
       "mcp-access.token=" + McpServerIntegrationTest.ACCESS_TOKEN,
       "bookhub.api.email=reader@bookhub.local",
       "bookhub.api.password=ReaderPassword123!",
-      "bookhub.api.read-timeout=1s"
+      "bookhub.api.read-timeout=3s"
     })
+@ExtendWith(OutputCaptureExtension.class)
 class McpServerIntegrationTest {
 
   static final String ACCESS_TOKEN = "0123456789abcdef0123456789abcdef";
@@ -395,7 +401,7 @@ class McpServerIntegrationTest {
   void shouldWarnThatAChangeMayHaveBeenSavedWhenBookHubDoesNotAnswer() {
     BOOKHUB.stubFor(
         patch(urlPathMatching("/api/v1/library/books/.*"))
-            .willReturn(aResponse().withFixedDelay(3000).withStatus(200)));
+            .willReturn(aResponse().withFixedDelay(5000).withStatus(200)));
 
     final CallToolResult result =
         call("update_progress", Map.of("entryId", ENTRY_ID, "pagesRead", 120));
@@ -403,6 +409,55 @@ class McpServerIntegrationTest {
     assertThat(result.isError()).isTrue();
     assertThat(text(result)).contains("may have been saved");
     BOOKHUB.verify(1, patchRequestedFor(urlPathMatching("/api/v1/library/books/.*")));
+  }
+
+  @Test
+  void shouldNameTheMissingArgumentWithoutCallingBookHub() {
+    final CallToolResult noPages = call("update_progress", Map.of("entryId", ENTRY_ID));
+    final CallToolResult noState = call("change_reading_state", Map.of("entryId", ENTRY_ID));
+
+    assertThat(noPages.isError()).isTrue();
+    assertThat(text(noPages)).contains("pagesRead is required").doesNotContain("java.lang");
+    assertThat(noState.isError()).isTrue();
+    assertThat(text(noState)).contains("state is required");
+    BOOKHUB.verify(0, anyRequestedFor(anyUrl()));
+  }
+
+  @Test
+  void shouldWarnThatAChangeMayHaveBeenSavedWhenBookHubFails() {
+    BOOKHUB.stubFor(
+        patch(urlPathMatching("/api/v1/library/books/.*")).willReturn(aResponse().withStatus(502)));
+
+    final CallToolResult result =
+        call("update_progress", Map.of("entryId", ENTRY_ID, "pagesRead", 120));
+
+    assertThat(result.isError()).isTrue();
+    assertThat(text(result)).contains("may have been saved");
+  }
+
+  @Test
+  void shouldNotReportAnEmptyAnswerAsSuccess() {
+    BOOKHUB.stubFor(
+        get(urlPathEqualTo("/api/v1/library/me"))
+            .willReturn(aResponse().withStatus(302).withHeader("Location", "/elsewhere")));
+
+    assertThat(call("library_summary", Map.of()).isError()).isTrue();
+  }
+
+  @Test
+  void shouldKeepTheAccountOutOfDebugLogs(final CapturedOutput output) {
+    BOOKHUB.stubFor(get(urlPathEqualTo("/api/v1/library/me/books")).willReturn(okJson("[]")));
+    final LoggingSystem logging = LoggingSystem.get(getClass().getClassLoader());
+    logging.setLogLevel("org.springframework.web", LogLevel.DEBUG);
+    try {
+      call("list_library", Map.of());
+    } finally {
+      logging.setLogLevel("org.springframework.web", null);
+    }
+
+    assertThat(output.getAll())
+        .contains("Writing [LoginRequest")
+        .doesNotContain("reader@bookhub.local", "ReaderPassword123!", "jwt-1");
   }
 
   @ParameterizedTest

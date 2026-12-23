@@ -64,7 +64,20 @@ public class BookHubSession {
     }
   }
 
-  private record LoginRequest(String email, String password) {}
+  /** Spring logs request and response bodies with toString when debug logging is on. */
+  private record LoginRequest(String email, String password) {
 
-  private record LoginResponse(String accessToken, long expiresIn) {}
+    @Override
+    public String toString() {
+      return "LoginRequest[***]";
+    }
+  }
+
+  private record LoginResponse(String accessToken, long expiresIn) {
+
+    @Override
+    public String toString() {
+      return "LoginResponse[***]";
+    }
+  }
 }

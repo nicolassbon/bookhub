@@ -32,9 +32,10 @@ import org.springframework.web.client.RestClientResponseException;
 public class HttpBookHubApi implements BookHubApi {
 
   private static final String LIBRARY_BOOKS = "/api/v1/library/books";
-  private static final String READ_UNAVAILABLE = "BookHub did not answer. Try again later.";
+  private static final String READ_UNAVAILABLE =
+      "BookHub is having problems right now. Try again later.";
   private static final String WRITE_UNAVAILABLE =
-      "BookHub did not answer. The change may have been saved: check the library before repeating it.";
+      "BookHub is having problems right now. The change may have been saved: check the library before repeating it.";
 
   private final RestClient bookHubRestClient;
   private final BookHubSession session;
@@ -166,9 +167,13 @@ public class HttpBookHubApi implements BookHubApi {
   private <T> T call(final Function<String, T> request, final String unavailableMessage) {
     final String token = signIn();
     try {
-      return withRenewedSessionIfRefused(request, token);
+      final T answer = withRenewedSessionIfRefused(request, token);
+      if (answer == null) {
+        throw new BookHubException("BookHub sent an answer this server does not understand.");
+      }
+      return answer;
     } catch (RestClientResponseException refused) {
-      throw explain(refused);
+      throw explain(refused, unavailableMessage);
     } catch (ResourceAccessException unavailable) {
       log.warn("BookHub did not answer: {}", unavailable.getMessage());
       throw new BookHubException(unavailableMessage);
@@ -183,7 +188,7 @@ public class HttpBookHubApi implements BookHubApi {
     try {
       return session.accessToken();
     } catch (RestClientResponseException refused) {
-      throw explain(refused);
+      throw explain(refused, READ_UNAVAILABLE);
     } catch (RestClientException unavailable) {
       log.warn("BookHub did not answer when signing in: {}", unavailable.getMessage());
       throw new BookHubException(READ_UNAVAILABLE);
@@ -200,11 +205,12 @@ public class HttpBookHubApi implements BookHubApi {
     }
   }
 
-  private BookHubException explain(final RestClientResponseException refused) {
+  private BookHubException explain(
+      final RestClientResponseException refused, final String unavailableMessage) {
     final int status = refused.getStatusCode().value();
     if (!refused.getStatusCode().is4xxClientError()) {
-      log.warn("BookHub failed with status {}: {}", status, refused.getResponseBodyAsString());
-      return new BookHubException("BookHub is having problems right now. Try again later.");
+      log.warn("BookHub failed with status {}", status);
+      return new BookHubException(unavailableMessage);
     }
     return new BookHubException("BookHub refused the request: " + reason(refused, status));
   }

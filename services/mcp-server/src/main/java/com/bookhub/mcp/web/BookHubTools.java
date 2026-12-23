@@ -143,7 +143,7 @@ public class BookHubTools {
   public LibraryEntry changeReadingState(
       @McpToolParam(description = ENTRY_ID) final String entryId,
       @McpToolParam(description = "New state") final ReadingState state) {
-    return bookHubApi.changeReadingState(parseId("entryId", entryId), state);
+    return bookHubApi.changeReadingState(parseId("entryId", entryId), require("state", state));
   }
 
   @McpTool(
@@ -161,13 +161,21 @@ public class BookHubTools {
   public ReadingProgress updateProgress(
       @McpToolParam(description = ENTRY_ID) final String entryId,
       @McpToolParam(description = "Total pages read so far, 0 or more") final Integer pagesRead) {
-    return bookHubApi.updateProgress(parseId("entryId", entryId), pagesRead);
+    return bookHubApi.updateProgress(parseId("entryId", entryId), require("pagesRead", pagesRead));
+  }
+
+  /** Clients are not forced to respect the schema, so required arguments can still be missing. */
+  private static <T> T require(final String name, final T value) {
+    if (value == null) {
+      throw new BookHubException(name + " is required.");
+    }
+    return value;
   }
 
   private static UUID parseId(final String name, final String value) {
     try {
-      return UUID.fromString(value);
-    } catch (IllegalArgumentException | NullPointerException invalid) {
+      return UUID.fromString(require(name, value));
+    } catch (IllegalArgumentException invalid) {
       throw new BookHubException(name + " is not a valid identifier: look it up first.");
     }
   }
