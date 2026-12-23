@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.bookhub.identity.support.RedisIntegrationTest;
+import com.bookhub.identity.support.SharedPostgreSql;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.flywaydb.core.Flyway;
@@ -26,9 +27,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -43,15 +42,9 @@ class DemoProfileIntegrationTest extends RedisIntegrationTest {
   private static final Pattern RESET_LINK =
       Pattern.compile("http://localhost:4200/reset-password\\?token=([0-9a-f-]{36})");
 
-  @Container
-  static final PostgreSQLContainer POSTGRESQL_CONTAINER =
-      new PostgreSQLContainer("postgres:16-alpine");
-
   @DynamicPropertySource
   static void configureProperties(final DynamicPropertyRegistry registry) {
-    registry.add("spring.datasource.url", POSTGRESQL_CONTAINER::getJdbcUrl);
-    registry.add("spring.datasource.username", POSTGRESQL_CONTAINER::getUsername);
-    registry.add("spring.datasource.password", POSTGRESQL_CONTAINER::getPassword);
+    SharedPostgreSql.useDatabase(registry, "demo");
     configureRedis(registry);
   }
 

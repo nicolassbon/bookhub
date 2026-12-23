@@ -31,6 +31,8 @@
     <lombok.mapstruct.binding.version>0.2.0</lombok.mapstruct.binding.version>
     <springdoc.version>2.8.17</springdoc.version>
     <spring-cloud.version>2025.0.0</spring-cloud.version>
+    <argLine/>
+    <test.jvm.args>-Xmx512m -XX:+UseSerialGC -XX:TieredStopAtLevel=1</test.jvm.args>
   </properties>
 
   <dependencyManagement>
@@ -84,33 +86,13 @@
         </configuration>
       </plugin>
       <plugin>
-        <groupId>org.jacoco</groupId>
-        <artifactId>jacoco-maven-plugin</artifactId>
-        <version>0.8.14</version>
-        <executions>
-          <execution>
-            <id>prepare-agent</id>
-            <goals>
-              <goal>prepare-agent</goal>
-            </goals>
-            <configuration>
-              <append>false</append>
-            </configuration>
-          </execution>
-          <execution>
-            <id>report</id>
-            <goals>
-              <goal>report</goal>
-            </goals>
-            <phase>test</phase>
-          </execution>
-        </executions>
-      </plugin>
-      <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
-          <argLine>@{argLine} -XX:+EnableDynamicAgentLoading</argLine>
+          <argLine>@{argLine} ${test.jvm.args} -XX:+EnableDynamicAgentLoading</argLine>
+          <systemPropertyVariables>
+            <spring.datasource.hikari.minimum-idle>1</spring.datasource.hikari.minimum-idle>
+          </systemPropertyVariables>
         </configuration>
       </plugin>
       <plugin>
@@ -163,4 +145,37 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <profile>
+      <id>coverage</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <version>0.8.14</version>
+            <executions>
+              <execution>
+                <id>prepare-agent</id>
+                <goals>
+                  <goal>prepare-agent</goal>
+                </goals>
+                <configuration>
+                  <append>false</append>
+                </configuration>
+              </execution>
+              <execution>
+                <id>report</id>
+                <goals>
+                  <goal>report</goal>
+                </goals>
+                <phase>test</phase>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

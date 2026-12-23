@@ -13,71 +13,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.bookhub.catalog.domain.Book;
 import com.bookhub.catalog.domain.BookRepository;
-import com.github.tomakehurst.wiremock.WireMockServer;
+import com.bookhub.catalog.support.CatalogIntegrationTest;
 import com.github.tomakehurst.wiremock.client.WireMock;
-import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
-import io.github.resilience4j.circuitbreaker.CircuitBreaker;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@Testcontainers(disabledWithoutDocker = true)
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class BookControllerE2ETest {
-
-  static final PostgreSQLContainer POSTGRESQL_CONTAINER =
-      new PostgreSQLContainer("postgres:16-alpine");
-
-  static final WireMockServer WIRE_MOCK_SERVER =
-      new WireMockServer(WireMockConfiguration.options().dynamicPort());
-
-  static {
-    POSTGRESQL_CONTAINER.start();
-    WIRE_MOCK_SERVER.start();
-  }
+class BookControllerE2ETest extends CatalogIntegrationTest {
 
   @Autowired private MockMvc mockMvc;
 
   @Autowired private BookRepository bookRepository;
-
-  @Autowired private CircuitBreaker openLibraryCircuitBreaker;
-
-  @DynamicPropertySource
-  static void configureProperties(final DynamicPropertyRegistry registry) {
-    registry.add("spring.datasource.url", POSTGRESQL_CONTAINER::getJdbcUrl);
-    registry.add("spring.datasource.username", POSTGRESQL_CONTAINER::getUsername);
-    registry.add("spring.datasource.password", POSTGRESQL_CONTAINER::getPassword);
-    registry.add("spring.flyway.enabled", () -> true);
-    registry.add("spring.flyway.locations", () -> "classpath:db/migration");
-    registry.add("catalog.providers.openlibrary.url", WIRE_MOCK_SERVER::baseUrl);
-    registry.add("catalog.providers.openlibrary.circuit-breaker.minimum-number-of-calls", () -> 2);
-    registry.add("catalog.providers.openlibrary.circuit-breaker.sliding-window-size", () -> 2);
-    registry.add("catalog.providers.openlibrary.circuit-breaker.failure-rate-threshold", () -> 50);
-    registry.add(
-        "catalog.providers.openlibrary.circuit-breaker.wait-duration-open-state-ms", () -> 30000);
-  }
-
-  @AfterAll
-  static void stopWireMock() {
-    WIRE_MOCK_SERVER.stop();
-  }
-
-  @AfterEach
-  void resetSharedState() {
-    WIRE_MOCK_SERVER.resetAll();
-    openLibraryCircuitBreaker.reset();
-  }
 
   @Test
   void shouldAnswerFromTheCatalogWithoutCallingTheProvider() throws Exception {
