@@ -10,6 +10,7 @@ import com.bookhub.library.domain.GoalStatus;
 import com.bookhub.library.domain.ReadingState;
 import com.bookhub.library.domain.UserBook;
 import com.bookhub.library.domain.YearlyGoal;
+import com.bookhub.library.support.SharedPostgreSql;
 import java.time.Year;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -22,9 +23,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SpringBootTest
 @ActiveProfiles({"test", "demo"})
@@ -33,15 +32,9 @@ class DemoSeedIntegrationTest {
 
   private static final UUID DEMO_USER_ID = UUID.fromString("d0000000-0000-4000-8000-000000000001");
 
-  @Container
-  static final PostgreSQLContainer POSTGRESQL_CONTAINER =
-      new PostgreSQLContainer("postgres:16-alpine");
-
   @DynamicPropertySource
   static void configureDataSource(final DynamicPropertyRegistry registry) {
-    registry.add("spring.datasource.url", POSTGRESQL_CONTAINER::getJdbcUrl);
-    registry.add("spring.datasource.username", POSTGRESQL_CONTAINER::getUsername);
-    registry.add("spring.datasource.password", POSTGRESQL_CONTAINER::getPassword);
+    SharedPostgreSql.useDatabase(registry, "demo");
   }
 
   @Autowired private GetUserLibraryService getUserLibraryService;

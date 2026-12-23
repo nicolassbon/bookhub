@@ -18,12 +18,10 @@ import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.web.servlet.MockMvc;
 
-@AutoConfigureMockMvc
 class LibraryEntryManagementIntegrationTest extends PostgreSqlIntegrationTest {
 
   private static final UUID OWNER_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");

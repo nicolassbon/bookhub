@@ -28,20 +28,16 @@ import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-@AutoConfigureMockMvc
 class BookFileIntegrationTest extends PostgreSqlIntegrationTest {
 
   private static final UUID OWNER_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
@@ -49,18 +45,15 @@ class BookFileIntegrationTest extends PostgreSqlIntegrationTest {
   private static final byte[] PDF = "%PDF-1.7 first".getBytes(StandardCharsets.US_ASCII);
   private static final String FILE = "/api/v1/library/books/{id}/file";
 
-  @TempDir static Path directory;
+  @Value("${library.files.directory}")
+  private Path directory;
 
   @Autowired private MockMvc mockMvc;
   @Autowired private UserBookRepository userBookRepository;
 
-  @DynamicPropertySource
-  static void useTemporaryDirectory(final DynamicPropertyRegistry registry) {
-    registry.add("library.files.directory", directory::toString);
-  }
-
   @BeforeEach
   void emptyDirectory() throws IOException {
+    Files.createDirectories(directory);
     try (Stream<Path> files = Files.list(directory)) {
       for (final Path file : files.toList()) {
         Files.delete(file);

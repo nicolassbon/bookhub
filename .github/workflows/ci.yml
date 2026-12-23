@@ -21,7 +21,7 @@ jobs:
           cache: maven
 
       - name: Verify monorepo
-        run: ./mvnw -B verify
+        run: ./mvnw -B -Pcoverage verify
 
   web:
     runs-on: ubuntu-latest

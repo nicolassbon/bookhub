@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.bookhub.catalog.domain.Book;
 import com.bookhub.catalog.domain.BookRepository;
+import com.bookhub.catalog.support.SharedPostgreSql;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,9 +18,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @DataJpaTest
 @Testcontainers(disabledWithoutDocker = true)
@@ -27,15 +26,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @Import({BookPersistenceRepositoryAdapter.class, BookEntityMapper.class})
 class BookPersistenceRepositoryTest {
 
-  @Container
-  static final PostgreSQLContainer POSTGRESQL_CONTAINER =
-      new PostgreSQLContainer("postgres:16-alpine");
-
   @DynamicPropertySource
   static void configureDataSource(final DynamicPropertyRegistry registry) {
-    registry.add("spring.datasource.url", POSTGRESQL_CONTAINER::getJdbcUrl);
-    registry.add("spring.datasource.username", POSTGRESQL_CONTAINER::getUsername);
-    registry.add("spring.datasource.password", POSTGRESQL_CONTAINER::getPassword);
+    SharedPostgreSql.useDatabase(registry, "persistence");
     registry.add("spring.flyway.enabled", () -> true);
     registry.add("spring.flyway.locations", () -> "classpath:db/migration");
   }

@@ -178,6 +178,11 @@ The goal is to make the application layer read like the product behavior, not li
 - Keep tests deterministic and readable.
 - Test behavior, not implementation trivia.
 
+- Keep the suite light: every distinct Spring configuration starts another application context.
+  - Extend the module's shared base class (`PostgreSqlIntegrationTest`, `CatalogIntegrationTest`) before adding properties, profiles, or `@MockitoBean` fields of your own.
+  - Never start another PostgreSQL container. A test that needs its own data asks `SharedPostgreSql` for another database.
+  - `test.jvm.args` in the root `pom.xml` limits the memory and compiler work of the test JVM.
+
 ### 7.1 Functional vs non-functional test ownership
 
 - **Java tests are the functional source of truth.** Use Java tests to verify correctness, HTTP contracts, validation, error responses, business rules, persistence effects, and token lifecycle behavior.
@@ -290,6 +295,9 @@ Examples:
 ## 12. Common Commands
 
 - **Run tests:** `./mvnw test`
+- **Run the tests of one service:** `./mvnw -pl services/library-service test`
+- **Run one test class:** `./mvnw -pl services/library-service test -Dtest=LibraryIntegrationTest`
+- **Run tests with the JaCoCo report (as CI does):** `./mvnw -Pcoverage test`
 - **Run one service:** `./mvnw spring-boot:run`
 - **Package without tests:** `./mvnw clean package -DskipTests`
 

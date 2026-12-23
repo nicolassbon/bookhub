@@ -18,11 +18,9 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
-@AutoConfigureMockMvc
 class AdminMetricsIntegrationTest extends PostgreSqlIntegrationTest {
 
   @Autowired private MockMvc mockMvc;
