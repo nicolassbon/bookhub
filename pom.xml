@@ -22,6 +22,7 @@
     <module>services/identity-service</module>
     <module>services/catalog-service</module>
     <module>services/library-service</module>
+    <module>services/mcp-server</module>
   </modules>
 
   <properties>
