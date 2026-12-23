@@ -1,5 +1,6 @@
 import { inject, provideAppInitializer } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { isConnectionError } from '../api/connection-error';
 import { AuthService } from './auth.service';
 import { SessionStore } from './session.store';
 
@@ -13,9 +14,12 @@ export function initializeAppAuth() {
       if (refreshRes?.accessToken) {
         await firstValueFrom(authService.getCurrentUser());
       }
-    } catch {
-      // Anonymous guest or no valid refresh cookie present
-      sessionStore.clearSession();
+    } catch (error) {
+      const isReadingOffline = isConnectionError(error) && sessionStore.resumeOffline();
+      if (!isReadingOffline) {
+        // Anonymous guest or no valid refresh cookie present
+        sessionStore.clearSession();
+      }
     } finally {
       sessionStore.markInitialized();
     }

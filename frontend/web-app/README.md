@@ -25,6 +25,7 @@ This application follows the official **Angular 2025/2026 Style Guide**:
 - **Catalog & Discovery:** Debounced search, pagination, book detail views, and community reviews.
 - **Reading Library:** Tabbed shelf filtering (`TODOS`, `WANT_TO_READ`, `READING`, `READ`), percentage progress indicators, and page progress updates.
 - **Book Reader:** EPUB and PDF upload per library entry, and a phone-first reader with table of contents, text or page size, light, sepia and dark themes, and resume. Each format has its own engine in `src/app/features/reader/engines` (foliate-js for EPUB, PDF.js for PDF), loaded on demand.
+- **Installable and Offline:** The app can be installed from the browser. Books opened with a connection stay on the device, can be read without one, and send their reading position when it returns.
 - **Engagement & Profile:** Yearly reading goals widget, public & authenticated reviews submission, profile display name updates, and notifications center.
 - **Accessibility:** Keyboard skip link (`#main-content`), ARIA landmarks, status/alert live regions, and screen-reader utilities (`.sr-only`).
 
@@ -33,6 +34,13 @@ This application follows the official **Angular 2025/2026 Style Guide**:
 An EPUB can contain scripts, and its pages are shown in frames that share the origin of the app. The Content Security Policy in `src/index.html` is what keeps those scripts from running, so do not relax `script-src` or allow `blob:` or inline scripts in it.
 
 foliate-js has no stable releases. It is pinned to a commit in `package.json`; after moving the pin, check both formats in a browser.
+
+## Offline Reading
+
+- The service worker (`ngsw-config.json`) stores the app itself. It exists only in production builds, so `pnpm start` does not work offline. Browsers require HTTPS for it, except on `localhost`.
+- `src/app/core/offline` keeps the opened books and their positions in IndexedDB. A position is sent only when it is newer than the one on the server, which dates each position when it receives it. With two devices reading offline at once, the first one to reconnect can therefore win over a later reading.
+- Without a server the app continues as the last user of the device, without a token, and opens only the routes marked `offline`. A rejected refresh token still ends the session.
+- Logging out deletes the books of the device, and so does the login of another user. An expired session keeps them stored until one of those happens.
 
 ## Available Scripts
 

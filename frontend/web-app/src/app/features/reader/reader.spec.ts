@@ -3,6 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { fireEvent, render, screen } from '@testing-library/angular';
+import { SessionStore } from '../../core/auth/session.store';
+import { OfflineLibrary } from '../../core/offline/offline-library';
+import { READER, entryOf, fileOf, useFakeIndexedDb } from '../../core/offline/testing';
 import { ReaderComponent } from './reader';
 import { ReaderEngine, ReaderEngineFactory, ReaderOpenOptions, tapZone } from './reader-engine';
 
@@ -52,7 +55,8 @@ describe('ReaderComponent', () => {
     });
     const httpMock = TestBed.inject(HttpTestingController);
     const settle = async () => {
-      await vi.advanceTimersByTimeAsync(0);
+      // Opening a book also consults the storage of the device, one step at a time.
+      for (let step = 0; step < 20; step++) await vi.advanceTimersByTimeAsync(0);
       view.fixture.detectChanges();
     };
     httpMock.expectOne(ENTRY).flush({
@@ -192,6 +196,69 @@ describe('ReaderComponent', () => {
 
     expect(screen.getByRole('alert').textContent).toContain('No se pudo abrir el archivo');
     expect(engine.close).toHaveBeenCalled();
+  });
+
+  describe('without a connection', () => {
+    let restore: () => void;
+    beforeEach(() => {
+      vi.useRealTimers();
+      restore = useFakeIndexedDb();
+    });
+    afterEach(() => restore());
+
+    async function openOffline(prepare: (library: OfflineLibrary) => Promise<unknown>) {
+      const engine = new FakeEngine();
+      TestBed.configureTestingModule({
+        providers: [
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          provideRouter([]),
+          { provide: ReaderEngineFactory, useValue: { create: async () => engine } },
+          { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'e1' } } } }
+        ]
+      });
+      TestBed.inject(SessionStore).user.set(READER);
+      const library = TestBed.inject(OfflineLibrary);
+      await prepare(library);
+      const fixture = TestBed.createComponent(ReaderComponent);
+      fixture.detectChanges();
+      const httpMock = TestBed.inject(HttpTestingController);
+      httpMock.expectOne(`${ENTRY}/file`);
+      httpMock.expectOne(ENTRY).error(new ProgressEvent('error'));
+      await vi.waitFor(() => expect(fixture.componentInstance.isLoading()).toBe(false));
+      return { engine, fixture, httpMock, library };
+    }
+
+    it('opens the copy of this device where it was left and keeps the new position', async () => {
+      const file = fileOf('e1');
+      const { engine, fixture, httpMock, library } = await openOffline(async library => {
+        await library.save(entryOf('e1'), file, new Blob(['book']));
+        await library.savePosition({
+          entryId: 'e1',
+          fileVersion: file.uploadedAt,
+          location: 'offline-place',
+          fraction: 0.6,
+          readAt: '2026-12-10T10:00:00Z',
+          isSynced: false
+        });
+      });
+      expect(engine.options.start).toEqual({ location: 'offline-place' });
+
+      vi.spyOn(console, 'error').mockImplementationOnce(() => undefined);
+      engine.options.onRelocate({ location: 'next-place', fraction: 0.7, label: '' });
+      fixture.destroy();
+      httpMock.expectOne(`${ENTRY}/file/position`).error(new ProgressEvent('error'));
+
+      await vi.waitFor(async () =>
+        expect((await library.pendingPositions()).map(position => position.location)).toEqual(['next-place'])
+      );
+    });
+
+    it('explains that the book is not on this device', async () => {
+      const { fixture } = await openOffline(async () => undefined);
+
+      expect(fixture.componentInstance.errorMessage()).toContain('no está guardado en este dispositivo');
+    });
   });
 
   it('splits the screen into tap zones', () => {

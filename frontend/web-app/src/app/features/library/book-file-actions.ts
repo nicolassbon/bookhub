@@ -22,6 +22,10 @@ export class BookFileActionsComponent {
 
   readonly entryId = input.required<string>();
   readonly file = input<BookFileResponse | null>(null);
+  /** The book can be opened without a connection. */
+  readonly isOnDevice = input(false);
+  /** Leaves only what works without a connection. */
+  readonly isReadOnly = input(false);
   readonly fileChange = output<BookFileResponse | null>();
 
   readonly uploadPercentage = signal<number | null>(null);

@@ -1,6 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { SessionStore } from '../auth/session.store';
+import { AppInstall } from '../offline/app-install';
+import { OfflineLibrary } from '../offline/offline-library';
 import { AuthService } from '../auth/auth.service';
 
 @Component({
@@ -12,6 +14,8 @@ import { AuthService } from '../auth/auth.service';
 })
 export class ShellComponent {
   readonly sessionStore = inject(SessionStore);
+  readonly appInstall = inject(AppInstall);
+  private readonly offlineLibrary = inject(OfflineLibrary);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -28,6 +32,7 @@ export class ShellComponent {
   onLogout() {
     this.authService.logout().subscribe({
       next: () => {
+        void this.offlineLibrary.clear();
         this.closeMenu();
         this.router.navigate(['/login']);
       }

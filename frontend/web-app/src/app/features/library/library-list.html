@@ -38,6 +38,13 @@
   </div>
 </div>
 
+@if (isShowingDevice() && !isLoading()) {
+  <p class="device-notice" role="status">
+    Mostrando solo los libros guardados en este dispositivo.
+    <button type="button" (click)="refresh()">Reintentar</button>
+  </p>
+}
+
 @if (isLoading()) {
   <app-loading-state message="Cargando tu biblioteca..."></app-loading-state>
 } @else if (errorMessage()) {
@@ -46,6 +53,12 @@
     [message]="errorMessage()!" 
     (retry)="loadLibrary()">
   </app-error-state>
+} @else if (userBooks().length === 0 && isShowingDevice()) {
+  <app-empty-state 
+    title="No hay libros guardados en este dispositivo" 
+    description="Los libros que abras con conexión quedan guardados para leerlos cuando no la tengas." 
+    icon="📚">
+  </app-empty-state>
 } @else if (userBooks().length === 0) {
   <app-empty-state 
     title="Tu biblioteca está vacía" 
@@ -57,8 +70,11 @@
     @for (item of userBooks(); track item.entryId) {
       <div class="library-item-card">
         <div class="item-cover">
-          @if (item.book.coverUrl) {
-            <img [src]="item.book.coverUrl" [alt]="'Portada de ' + item.book.title" />
+          @if (item.book.coverUrl && !missingCovers().has(item.entryId)) {
+            <img
+              [src]="item.book.coverUrl"
+              [alt]="'Portada de ' + item.book.title"
+              (error)="markCoverMissing(item.entryId)" />
           } @else {
             <div class="placeholder-cover">📖</div>
           }
@@ -82,25 +98,29 @@
             <span class="pages-text">Página {{ item.progress.pagesRead }}{{ item.book.pageCount ? ' de ' + item.book.pageCount : '' }}</span>
           </div>
 
-          <div class="update-progress-row">
-            <input 
-              #pageInput 
-              type="number" 
-              min="0" 
-              [max]="item.book.pageCount" 
-              [value]="item.progress.pagesRead" 
-              placeholder="Pág" />
-            <button 
-              type="button" 
-              class="btn-update" 
-              (click)="updateProgress(item.entryId, pageInput.value)">
-              Actualizar
-            </button>
-          </div>
+          @if (!isShowingDevice()) {
+            <div class="update-progress-row">
+              <input 
+                #pageInput 
+                type="number" 
+                min="0" 
+                [max]="item.book.pageCount" 
+                [value]="item.progress.pagesRead" 
+                placeholder="Pág" />
+              <button 
+                type="button" 
+                class="btn-update" 
+                (click)="updateProgress(item.entryId, pageInput.value)">
+                Actualizar
+              </button>
+            </div>
+          }
 
           <app-book-file-actions
             [entryId]="item.entryId"
             [file]="files().get(item.entryId) ?? null"
+            [isOnDevice]="onDevice().has(item.entryId)"
+            [isReadOnly]="isShowingDevice()"
             (fileChange)="setFile(item.entryId, $event)" />
         </div>
       </div>

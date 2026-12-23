@@ -25,12 +25,21 @@
         <a routerLink="/notifications" routerLinkActive="active" (click)="closeMenu()">Notificaciones</a>
         <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">Mi Perfil</a>
         <button type="button" class="btn-logout" (click)="onLogout()">Cerrar Sesión</button>
+      } @else if (sessionStore.isOffline()) {
+        <a routerLink="/library" routerLinkActive="active" (click)="closeMenu()">Mi Biblioteca</a>
       } @else {
         <a routerLink="/login" class="btn-login" routerLinkActive="active" (click)="closeMenu()">Ingresar</a>
+      }
+      @if (appInstall.isAvailable()) {
+        <button type="button" class="btn-install" (click)="appInstall.install()">Instalar app</button>
       }
     </nav>
   </div>
 </header>
+
+@if (sessionStore.isOffline()) {
+  <p class="offline-notice" role="status">Sin conexión. Podés leer los libros guardados en este dispositivo.</p>
+}
 
 <main id="main-content" tabindex="-1" class="app-main">
   <router-outlet></router-outlet>

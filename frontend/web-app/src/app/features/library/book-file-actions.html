@@ -4,26 +4,28 @@
       {{ current.position ? 'Seguir leyendo' : 'Leer' }}
     </a>
     <span class="file-info" [title]="current.fileName">
-      {{ current.format }}{{ current.position ? ' · ' + readPercentage() + '%' : '' }}
+      {{ current.format }}{{ current.position ? ' · ' + readPercentage() + '%' : '' }}{{ isOnDevice() ? ' · En este dispositivo' : '' }}
     </span>
   }
 
-  <label class="pick-file" [class.disabled]="isBusy()">
-    <input
-      type="file"
-      class="sr-only"
-      accept=".epub,.pdf,application/epub+zip,application/pdf"
-      [disabled]="isBusy()"
-      (change)="onFileSelected($event)" />
-    @if (uploadPercentage() !== null) {
-      Subiendo… {{ uploadPercentage() }}%
-    } @else {
-      {{ file() ? 'Reemplazar archivo' : 'Subir EPUB o PDF' }}
-    }
-  </label>
+  @if (!isReadOnly()) {
+    <label class="pick-file" [class.disabled]="isBusy()">
+      <input
+        type="file"
+        class="sr-only"
+        accept=".epub,.pdf,application/epub+zip,application/pdf"
+        [disabled]="isBusy()"
+        (change)="onFileSelected($event)" />
+      @if (uploadPercentage() !== null) {
+        Subiendo… {{ uploadPercentage() }}%
+      } @else {
+        {{ file() ? 'Reemplazar archivo' : 'Subir EPUB o PDF' }}
+      }
+    </label>
 
-  @if (file()) {
-    <button type="button" class="remove-file" [disabled]="isBusy()" (click)="remove()">Quitar archivo</button>
+    @if (file()) {
+      <button type="button" class="remove-file" [disabled]="isBusy()" (click)="remove()">Quitar archivo</button>
+    }
   }
 </div>
 

@@ -34,6 +34,17 @@ describe('Auth Guards', () => {
       expect(result).toBe(true);
     });
 
+    it('should open only the offline routes without a connection', () => {
+      sessionStore.user.set(mockUser);
+      const open = (data: object) =>
+        TestBed.runInInjectionContext(() =>
+          authGuard({ data } as unknown as ActivatedRouteSnapshot, dummyState('/library'))
+        );
+
+      expect(open({ offline: true })).toBe(true);
+      expect(open({})).toBeInstanceOf(UrlTree);
+    });
+
     it('should redirect to /login with returnUrl when unauthenticated', () => {
       sessionStore.clearSession();
       const result = TestBed.runInInjectionContext(() => authGuard(dummyRoute, dummyState('/library'))) as UrlTree;
