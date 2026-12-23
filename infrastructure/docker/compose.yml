@@ -127,6 +127,29 @@ services:
     networks:
       - bookhub-network
 
+  # Optional: starts only with `--profile mcp`. Reads its own file so it never sees the signing keys.
+  mcp-server:
+    profiles: ["mcp"]
+    build:
+      context: ../../
+      dockerfile: services/mcp-server/Dockerfile
+    env_file:
+      - path: ../../.env.mcp
+        required: false
+    environment:
+      BOOKHUB_API_URL: http://api-gateway:8080
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent http://localhost:9084/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - bookhub-network
+
   identity-redis:
     image: redis:7-alpine
     healthcheck:

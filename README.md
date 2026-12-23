@@ -12,6 +12,7 @@ This repository contains the backend foundation for BookHub V1, including identi
 - `services/identity-service` — authentication, identity, password recovery, and token lifecycle (user and service tokens).
 - `services/catalog-service` — book discovery and internal catalog lookups.
 - `services/library-service` — user library flows, reading state, and progress tracking.
+- `services/mcp-server` — optional MCP server that lets any AI assistant (Claude, Codex, Gemini CLI and others) use a reader's catalog and library.
 
 ### Supporting areas
 

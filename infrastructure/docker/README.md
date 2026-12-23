@@ -62,6 +62,26 @@ docker compose -f compose.yml -f compose.dev.yml -f compose.demo.yml up --build 
 - The credentials are public. Never use this override outside a local demo.
 - The demo account stays in the database volumes when you go back to the normal stack. Run `docker compose -f compose.yml -f compose.dev.yml down -v` to remove it. This deletes all local data.
 
+### MCP server (optional)
+
+`mcp-server` lets an AI assistant use one BookHub account. It starts only when asked for.
+
+1. Create `.env.mcp` in the repository root (ignored by Git). It is separate from `.env` so this service never receives the signing keys:
+
+   ```bash
+   MCP_ACCESS_TOKEN=<output of: openssl rand -hex 32>
+   BOOKHUB_EMAIL=<account email>
+   BOOKHUB_PASSWORD=<account password>
+   ```
+
+2. Add `--profile mcp` to the command you use to start the stack:
+
+   ```bash
+   docker compose -f compose.yml -f compose.dev.yml --profile mcp up --build -d
+   ```
+
+It answers at `http://localhost:8084/mcp`, only from this computer. See `services/mcp-server/README.md` to connect a client. Add `--profile mcp` to `down` too, or the container keeps running.
+
 ## 3) Useful commands
 
 Check status:

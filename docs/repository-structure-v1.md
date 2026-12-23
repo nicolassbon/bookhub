@@ -30,6 +30,7 @@ bookhub/
     identity-service/
     catalog-service/
     library-service/
+    mcp-server/
   frontend/
     web-app/
   .gitignore
@@ -308,6 +309,18 @@ com/bookhub/gateway/
 
 The gateway should stay lightweight. Do not turn it into a business service.
 
+## `mcp-server`
+
+```text
+com/bookhub/mcp/
+  application/
+  config/
+  infrastructure/
+  web/
+```
+
+An entry point for AI assistants. It has no `domain/` and no database: business rules stay in the services it calls through the gateway.
+
 ---
 
 ## Resource structure
@@ -426,7 +439,7 @@ Optional later:
 
 - folder names use kebab-case
 - docs use kebab-case
-- services end with `-service` except `api-gateway`
+- services end with `-service` except `api-gateway` and `mcp-server`
 
 ## Java packages
 
@@ -435,6 +448,7 @@ Optional later:
   - `com.bookhub.catalog`
   - `com.bookhub.library`
   - `com.bookhub.gateway`
+  - `com.bookhub.mcp`
 
 ## Database naming
 

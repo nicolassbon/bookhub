@@ -3,6 +3,11 @@ services:
     ports:
       - "8080:8080"
 
+  mcp-server:
+    ports:
+      # Only this computer: a tunnel or a proxy with HTTPS decides who else gets in.
+      - "127.0.0.1:8084:8084"
+
   identity-db:
     ports:
       - "5432:5432"

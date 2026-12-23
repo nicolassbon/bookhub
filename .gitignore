@@ -15,6 +15,7 @@ out/
 skills-lock.json
 
 .env
+.env.mcp
 .env.local
 
 .sonar/

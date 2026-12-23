@@ -13,6 +13,7 @@ This directory contains the core Architecture Decision Records (ADRs) for BookHu
 - [ADR-0007 — Use a root Maven parent POM for platform alignment](./0007-root-parent-pom.md)
 - [ADR-0008 — Use MapStruct for DTO and web mapping](./0008-use-mapstruct-for-mapping.md)
 - [ADR-0009 — Keep login response minimal and hide refresh token details](./0009-minimal-login-response.md)
+- [ADR-0010 — Expose BookHub to AI assistants through one vendor-neutral MCP server](./0010-vendor-neutral-mcp-server.md)
 
 ## ADR Status Values
 
